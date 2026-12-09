@@ -1,0 +1,720 @@
+/**
+ * Tracer Study - Custom Responsive Styles
+ * Fixes for sidebar toggle and mobile responsiveness
+ */
+
+/* ============================================
+   BODY AND WRAPPER LAYOUT - Sticky Footer
+   ============================================ */
+
+/* Ensure body is flex container for sticky footer */
+body {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+}
+
+/* Wrapper takes up remaining space */
+#wrapper {
+	display: flex;
+	flex: 1;
+	flex-direction: row;
+}
+
+/* Content wrapper grows to fill space */
+#content-wrapper {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+}
+
+/* Content should grow, footer should stay at bottom */
+#content-wrapper > div:not(.sticky-footer) {
+	flex: 1;
+}
+
+/* Sticky footer */
+.sticky-footer {
+	margin-top: auto;
+	flex-shrink: 0;
+}
+
+/* ============================================
+   SIDEBAR TOGGLE - Content Stability
+   ============================================ */
+
+/* Ensure content wrapper properly fills available space */
+#content-wrapper {
+	min-height: 100vh;
+	transition: all 0.3s ease-in-out;
+}
+
+/* When sidebar is toggled (collapsed), ensure smooth transition */
+.sidebar.toggled ~ #content-wrapper {
+	margin-left: 0;
+}
+
+/* Keep content stable when sidebar state changes */
+#content-wrapper .container-fluid {
+	transition: none;
+	width: 100%;
+	max-width: 100%;
+}
+
+/* ============================================
+   MOBILE RESPONSIVENESS
+   ============================================ */
+
+/* Small devices (phones, less than 768px) */
+@media (max-width: 767.98px) {
+	/* Reduce padding on mobile */
+	.container-fluid {
+		padding-left: 0.75rem !important;
+		padding-right: 0.75rem !important;
+	}
+
+	/* Cards margin adjustment */
+	.card {
+		margin-left: 0 !important;
+		margin-right: 0 !important;
+	}
+
+	/* Stats cards - stack on mobile */
+	.stats-container .card-stat {
+		flex: 0 0 100%;
+		max-width: 100%;
+	}
+
+	/* Reduce font sizes on mobile */
+	.h3,
+	h3 {
+		font-size: 1.25rem;
+	}
+
+	.h4,
+	h4 {
+		font-size: 1.1rem;
+	}
+
+	/* Table improvements for mobile */
+	.table-responsive {
+		border: 0;
+	}
+
+	.table td,
+	.table th {
+		white-space: nowrap;
+		padding: 0.5rem 0.4rem;
+		font-size: 0.85rem;
+	}
+
+	/* Button sizes on mobile */
+	.btn-sm {
+		padding: 0.2rem 0.4rem;
+		font-size: 0.75rem;
+	}
+
+	/* Fix sidebar overlay on mobile */
+	.sidebar {
+		position: fixed !important;
+		z-index: 1040;
+	}
+
+	/* Content doesn't shift when sidebar opens on mobile */
+	.sidebar ~ #content-wrapper {
+		margin-left: 0 !important;
+		width: 100% !important;
+	}
+
+	/* Overlay when sidebar is open on mobile */
+	.sidebar:not(.toggled) ~ #content-wrapper::before {
+		content: "";
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		background: rgba(0, 0, 0, 0.5);
+		z-index: 1039;
+	}
+}
+
+/* Medium devices (tablets, 768px and up) */
+@media (min-width: 768px) {
+	/* Proper sidebar behavior on tablets */
+	.sidebar.toggled ~ #content-wrapper {
+		width: 100%;
+	}
+
+	/* Stats cards - 2 per row on tablets */
+	.stats-container .card-stat {
+		flex: 0 0 50%;
+		max-width: 50%;
+	}
+}
+
+/* Large devices (desktops, 992px and up) */
+@media (min-width: 992px) {
+	/* Stats cards - proper distribution on desktop */
+	.stats-container .card-stat {
+		flex: 1;
+		max-width: none;
+	}
+}
+
+/* ============================================
+   KUESIONER FORM ENHANCEMENTS
+   ============================================ */
+
+/* Stepper Progress Indicator */
+.step-progress {
+	display: flex;
+	justify-content: center;
+	margin-bottom: 2rem;
+	padding: 0;
+	list-style: none;
+	counter-reset: step;
+}
+
+.step-progress li {
+	position: relative;
+	flex: 1;
+	text-align: center;
+	padding-top: 2rem;
+}
+
+.step-progress li::before {
+	counter-increment: step;
+	content: counter(step);
+	position: absolute;
+	top: 0;
+	left: 50%;
+	transform: translateX(-50%);
+	width: 2rem;
+	height: 2rem;
+	border-radius: 50%;
+	background: #e9ecef;
+	color: #6c757d;
+	font-weight: bold;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: 2px solid #dee2e6;
+	transition: all 0.3s ease;
+}
+
+.step-progress li.active::before {
+	background: linear-gradient(180deg, #4e73df 0%, #224abe 100%);
+	color: white;
+	border-color: #4e73df;
+	box-shadow: 0 0 0 3px rgba(78, 115, 223, 0.25);
+}
+
+.step-progress li.completed::before {
+	content: "✓";
+	background: #1cc88a;
+	color: white;
+	border-color: #1cc88a;
+}
+
+.step-progress li::after {
+	content: "";
+	position: absolute;
+	top: 1rem;
+	left: 50%;
+	width: 100%;
+	height: 2px;
+	background: #dee2e6;
+	z-index: -1;
+}
+
+.step-progress li:last-child::after {
+	display: none;
+}
+
+.step-progress li.completed::after {
+	background: #1cc88a;
+}
+
+/* Kuesioner Card Styling */
+.kuesioner-card {
+	border: none;
+	box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+	border-radius: 0.5rem;
+	overflow: hidden;
+}
+
+.kuesioner-card .card-header {
+	background: linear-gradient(180deg, #4e73df 0%, #224abe 100%);
+	color: white;
+	padding: 1.25rem;
+	border: none;
+}
+
+.kuesioner-card .step {
+	display: none;
+	animation: fadeIn 0.3s ease;
+}
+
+.kuesioner-card .step.active {
+	display: block;
+}
+
+@keyframes fadeIn {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+/* Status radio buttons styling */
+.status-option {
+	padding: 1rem 1.25rem;
+	border: 2px solid #e9ecef;
+	border-radius: 0.5rem;
+	margin-bottom: 0.75rem;
+	cursor: pointer;
+	transition: all 0.2s ease;
+}
+
+.status-option:hover {
+	border-color: #4e73df;
+	background: rgba(78, 115, 223, 0.05);
+}
+
+.status-option input:checked + label {
+	font-weight: 600;
+}
+
+.status-option input:checked ~ .status-option,
+.status-option:has(input:checked) {
+	border-color: #4e73df;
+	background: rgba(78, 115, 223, 0.1);
+}
+
+/* Form control focus states */
+.form-control:focus {
+	border-color: #4e73df;
+	box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+}
+
+/* ============================================
+   ADMIN TABLES ENHANCEMENT
+   ============================================ */
+
+/* Enhanced table styling */
+.table-enhanced {
+	border-radius: 0.5rem;
+	overflow: hidden;
+}
+
+.table-enhanced thead th {
+	background: linear-gradient(180deg, #4e73df 0%, #224abe 100%);
+	color: white;
+	border: none;
+	font-weight: 600;
+	padding: 1rem 0.75rem;
+	vertical-align: middle;
+}
+
+.table-enhanced tbody tr {
+	transition: background-color 0.15s ease;
+}
+
+.table-enhanced tbody tr:hover {
+	background-color: rgba(78, 115, 223, 0.05);
+}
+
+.table-enhanced tbody td {
+	vertical-align: middle;
+	padding: 0.85rem 0.75rem;
+}
+
+/* Admin card header gradient */
+.admin-card-header {
+	background: linear-gradient(180deg, #4e73df 0%, #224abe 100%);
+	color: white;
+	padding: 1rem 1.25rem;
+	border: none;
+}
+
+.admin-card-header h3,
+.admin-card-header h4,
+.admin-card-header h5,
+.admin-card-header h6 {
+	color: white;
+	margin: 0;
+}
+
+/* Action buttons styling */
+.btn-action {
+	padding: 0.35rem 0.65rem;
+	font-size: 0.8rem;
+	border-radius: 0.35rem;
+	margin-right: 0.25rem;
+}
+
+.btn-action i {
+	margin-right: 0.25rem;
+}
+
+/* ============================================
+   CHART CONTAINERS
+   ============================================ */
+
+.chart-card {
+	border: none;
+	box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+	border-radius: 0.5rem;
+	overflow: hidden;
+}
+
+.chart-card .card-header {
+	background: white;
+	border-bottom: 1px solid #e3e6f0;
+	padding: 1rem 1.25rem;
+}
+
+/* ============================================
+   EXPORT BUTTONS
+   ============================================ */
+
+.export-btn-group {
+	display: flex;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+}
+
+.export-btn-group .btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+}
+
+@media (max-width: 575.98px) {
+	.export-btn-group {
+		width: 100%;
+		flex-direction: column;
+	}
+
+	.export-btn-group .btn {
+		width: 100%;
+		justify-content: center;
+	}
+}
+
+/* ============================================
+   ENHANCED RESPONSIVE - Content Stability
+   ============================================ */
+
+/* Wrapper transitions for smooth sidebar toggle */
+#wrapper {
+	display: flex;
+	min-height: 100vh;
+}
+
+#content-wrapper {
+	flex: 1;
+	min-width: 0;
+	transition: all 0.25s ease;
+	overflow-x: hidden;
+}
+
+/* Prevent content jumping when sidebar toggles */
+.sidebar.toggled ~ #content-wrapper {
+	margin-left: 0;
+}
+
+/* Card adjustments to prevent cutting */
+.card.m-4 {
+	margin-left: 1rem !important;
+	margin-right: 1rem !important;
+}
+
+@media (max-width: 991.98px) {
+	.card.m-4 {
+		margin: 0.75rem !important;
+	}
+
+	/* Ensure content doesn't shift on tablet */
+	#content-wrapper .container-fluid {
+		padding-left: 1rem;
+		padding-right: 1rem;
+	}
+}
+
+@media (max-width: 575.98px) {
+	.card.m-4 {
+		margin: 0.5rem !important;
+	}
+
+	/* Card body padding for smaller screens */
+	.card-body {
+		padding: 1rem;
+	}
+
+	/* Page heading responsive */
+	.h3,
+	h3 {
+		font-size: 1.25rem;
+	}
+}
+
+/* ============================================
+   ENHANCED TABLE STYLING
+   ============================================ */
+
+/* Enhanced table with modern styling */
+.table.table-enhanced {
+	width: 100%;
+	border-collapse: collapse;
+	border-radius: 0.5rem;
+	overflow: hidden;
+	box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+	margin-bottom: 0;
+}
+
+.table.table-enhanced thead th {
+	background: linear-gradient(180deg, #4e73df 0%, #224abe 100%);
+	color: white;
+	font-weight: 600;
+	padding: 1rem 0.75rem;
+	border: none;
+	text-transform: uppercase;
+	font-size: 0.8rem;
+	letter-spacing: 0.5px;
+	vertical-align: middle;
+	white-space: nowrap;
+}
+
+.table.table-enhanced tbody td {
+	padding: 0.75rem;
+	vertical-align: middle;
+	border-bottom: 1px solid #e3e6f0;
+	background-color: white;
+}
+
+.table.table-enhanced tbody tr:nth-child(even) td {
+	background-color: #f8f9fc;
+}
+
+.table.table-enhanced tbody tr:hover td {
+	background-color: rgba(78, 115, 223, 0.08);
+	transition: background-color 0.15s ease;
+}
+
+.table.table-enhanced tbody tr:last-child td {
+	border-bottom: none;
+}
+
+/* Action buttons in tables */
+.btn-group-actions {
+	display: inline-flex;
+	gap: 0.35rem;
+	flex-wrap: nowrap;
+}
+
+.btn-group-actions .btn {
+	white-space: nowrap;
+}
+
+/* Table responsive container with shadow */
+.table-responsive {
+	border-radius: 0.5rem;
+	box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+	margin-bottom: 1rem;
+}
+
+/* Table header with card style */
+.table-header {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 1rem;
+	gap: 1rem;
+}
+
+.table-header h3 {
+	margin-bottom: 0;
+	color: #5a5c69;
+	font-weight: 700;
+}
+
+/* Mobile table improvements */
+@media (max-width: 767.98px) {
+	.table.table-enhanced thead th {
+		padding: 0.65rem 0.5rem;
+		font-size: 0.7rem;
+	}
+
+	.table.table-enhanced tbody td {
+		padding: 0.5rem 0.4rem;
+		font-size: 0.85rem;
+	}
+
+	.btn-group-actions {
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+
+	.btn-group-actions .btn {
+		width: 100%;
+		padding: 0.35rem 0.5rem;
+		font-size: 0.75rem;
+	}
+
+	.table-header {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+}
+
+/* ============================================
+   SIDEBAR RESPONSIVE ENHANCEMENTS
+   ============================================ */
+
+/* Mobile sidebar overlay */
+@media (max-width: 767.98px) {
+	.sidebar {
+		position: fixed !important;
+		z-index: 1040 !important;
+		height: 100vh;
+	}
+
+	.sidebar.toggled {
+		width: 0 !important;
+		overflow: hidden;
+	}
+
+	/* Content doesn't shift when sidebar opens on mobile */
+	.sidebar ~ #content-wrapper {
+		margin-left: 0 !important;
+		width: 100% !important;
+	}
+
+	/* Dark overlay when sidebar is open */
+	body.sidebar-open::before {
+		content: "";
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		background: rgba(0, 0, 0, 0.5);
+		z-index: 1039;
+	}
+}
+
+/* Tablet sidebar adjustments */
+@media (min-width: 768px) and (max-width: 991.98px) {
+	.sidebar.toggled {
+		width: 6.5rem !important;
+	}
+
+	.sidebar.toggled .sidebar-brand-text,
+	.sidebar.toggled .nav-link span {
+		display: none;
+	}
+}
+
+/* Desktop sidebar - ensure smooth transition */
+@media (min-width: 992px) {
+	.sidebar ~ #content-wrapper {
+		transition: margin-left 0.25s ease;
+	}
+
+	.sidebar.toggled ~ #content-wrapper {
+		margin-left: 0;
+	}
+}
+
+/* ============================================
+   DASHBOARD CARDS RESPONSIVE
+   ============================================ */
+
+/* Stats cards responsiveness */
+.stats-container {
+	display: flex;
+	flex-wrap: wrap;
+	margin: 0 -0.5rem;
+}
+
+.card-stat {
+	padding: 0 0.5rem;
+}
+
+@media (max-width: 575.98px) {
+	.stats-container .card-stat {
+		flex: 0 0 100%;
+		max-width: 100%;
+	}
+}
+
+@media (min-width: 576px) and (max-width: 767.98px) {
+	.stats-container .card-stat {
+		flex: 0 0 50%;
+		max-width: 50%;
+	}
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+	.stats-container .card-stat {
+		flex: 0 0 33.333%;
+		max-width: 33.333%;
+	}
+}
+
+@media (min-width: 992px) {
+	.stats-container .card-stat {
+		flex: 1;
+		min-width: 0;
+	}
+}
+
+/* Chart container responsive */
+.chart-area,
+.chart-pie,
+.chart-bar {
+	position: relative;
+	min-height: 200px;
+}
+
+@media (max-width: 767.98px) {
+	.chart-area,
+	.chart-pie,
+	.chart-bar {
+		min-height: 180px;
+	}
+}
+
+/* ============================================
+   FORM RESPONSIVE ENHANCEMENTS
+   ============================================ */
+
+/* Form controls on mobile */
+@media (max-width: 575.98px) {
+	.form-group label {
+		font-size: 0.9rem;
+	}
+
+	.form-control {
+		font-size: 1rem;
+		padding: 0.5rem 0.75rem;
+	}
+
+	.btn {
+		padding: 0.5rem 1rem;
+		font-size: 0.9rem;
+	}
+
+	.btn-block {
+		width: 100%;
+	}
+}
