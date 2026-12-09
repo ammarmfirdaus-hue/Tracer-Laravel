@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Alumni\DashboardController as AlumniDashboardController;
+use App\Http\Controllers\Alumni\KuesionerController as AlumniKuesionerController;
+use App\Http\Controllers\Alumni\ProfileController as AlumniProfileController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LandingController;
 use Illuminate\Support\Facades\Route;
@@ -18,9 +21,16 @@ Route::middleware('throttle:auth-strict')->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout'])->name('logout');
 });
 
-// Placeholder dashboard routes until Phase 4 & 5
 Route::middleware(['auth', 'role:alumni', 'throttle:alumni-actions'])->group(function () {
-    Route::get('/alumni', fn () => response('Alumni Dashboard', 200))->name('alumni.dashboard');
+    Route::get('/alumni', [AlumniDashboardController::class, 'index'])->name('alumni.dashboard');
+    Route::get('/profile/detail', [AlumniProfileController::class, 'detail'])->name('alumni.profile.detail');
+    Route::get('/profile/edit', [AlumniProfileController::class, 'edit'])->name('alumni.profile.edit');
+    Route::post('/profile/update', [AlumniProfileController::class, 'update'])->name('alumni.profile.update');
+
+    Route::get('/kuesioner', [AlumniKuesionerController::class, 'index'])->name('alumni.kuesioner');
+    Route::post('/kuesioner/simpan', [AlumniKuesionerController::class, 'store'])->name('alumni.kuesioner.store');
+    Route::get('/kuesioner/edit/{id_kuesioner}', [AlumniKuesionerController::class, 'edit'])->name('alumni.kuesioner.edit');
+    Route::post('/kuesioner/update/{id_kuesioner}', [AlumniKuesionerController::class, 'update'])->name('alumni.kuesioner.update');
 });
 
 Route::middleware(['auth', 'role:admin,kepsek', 'throttle:admin-crud'])->group(function () {
