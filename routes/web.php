@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\AlumniController as AdminAlumniController;
 use App\Http\Controllers\Admin\AngkatanController as AdminAngkatanController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\JurusanController as AdminJurusanController;
+use App\Http\Controllers\Admin\KuesionerController as AdminKuesionerController;
+use App\Http\Controllers\Admin\LaporanController as AdminLaporanController;
 use App\Http\Controllers\Admin\PerusahaanController as AdminPerusahaanController;
 use App\Http\Controllers\Admin\TempatMagangController as AdminTempatMagangController;
 use App\Http\Controllers\Alumni\DashboardController as AlumniDashboardController;
@@ -74,14 +77,27 @@ Route::middleware(['auth', 'role:admin,kepsek', 'throttle:admin-crud'])->group(f
     Route::delete('/admin_perusahaan/delete/{id}', [AdminPerusahaanController::class, 'destroy'])->name('admin.perusahaan.destroy');
     Route::get('/admin_perusahaan/import', [AdminPerusahaanController::class, 'importView'])->name('admin.perusahaan.import');
 
-    // Placeholders until Phase 6
-    Route::get('/admin_alumni', fn () => response('Alumni List', 200))->name('admin.alumni.index');
-    Route::get('/admin_kuesioner', fn () => response('Kuesioner List', 200))->name('admin.kuesioner.index');
-    Route::get('/admin/laporan', fn () => response('Laporan', 200))->name('admin.laporan');
+    // Kelola Alumni
+    Route::get('/admin_alumni', [AdminAlumniController::class, 'index'])->name('admin.alumni.index');
+    Route::get('/admin_alumni/edit/{id_profile}', [AdminAlumniController::class, 'edit'])->name('admin.alumni.edit');
+    Route::post('/admin_alumni/update/{id_profile}', [AdminAlumniController::class, 'update'])->name('admin.alumni.update');
+    Route::delete('/admin_alumni/delete/{id_profile}', [AdminAlumniController::class, 'destroy'])->name('admin.alumni.destroy');
+
+    // Kelola Kuesioner
+    Route::get('/admin_kuesioner', [AdminKuesionerController::class, 'index'])->name('admin.kuesioner.index');
+    Route::get('/admin_kuesioner/detail/{id_profile}', [AdminKuesionerController::class, 'detail'])->name('admin.kuesioner.detail');
+    Route::get('/admin_kuesioner/edit/{id_kuesioner}', [AdminKuesionerController::class, 'edit'])->name('admin.kuesioner.edit');
+    Route::post('/admin_kuesioner/update/{id_kuesioner}', [AdminKuesionerController::class, 'update'])->name('admin.kuesioner.update');
+    Route::delete('/admin_kuesioner/delete/{id_kuesioner}/{id_profile}', [AdminKuesionerController::class, 'destroy'])->name('admin.kuesioner.destroy');
+
+    // Laporan
+    Route::get('/admin/laporan', [AdminLaporanController::class, 'index'])->name('admin.laporan');
 });
 
 Route::middleware(['auth', 'role:admin,kepsek', 'throttle:admin-heavy'])->group(function () {
     Route::get('/admin_perusahaan/template', [AdminPerusahaanController::class, 'downloadTemplate'])->name('admin.perusahaan.template');
     Route::get('/admin_perusahaan/template-csv', [AdminPerusahaanController::class, 'downloadTemplateCsv'])->name('admin.perusahaan.template.csv');
     Route::post('/admin_perusahaan/import', [AdminPerusahaanController::class, 'importExcel'])->name('admin.perusahaan.import.submit');
+    Route::get('/admin/export_excel', [AdminLaporanController::class, 'exportExcel'])->name('admin.laporan.export.excel');
+    Route::get('/admin/export_pdf', [AdminLaporanController::class, 'exportPdf'])->name('admin.laporan.export.pdf');
 });
