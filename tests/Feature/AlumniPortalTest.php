@@ -59,7 +59,7 @@ class AlumniPortalTest extends TestCase
     {
         $this->actingAs($this->alumni)->get('/alumni')
             ->assertStatus(200)
-            ->assertSee('Dashboard Mahasiswa')
+            ->assertSee('Dashboard Alumni')
             ->assertSee('Anda belum mengisi kuesioner');
         $this->actingAs($this->alumni)->get('/profile/detail')->assertStatus(200)->assertSee('Alumni Satu');
     }

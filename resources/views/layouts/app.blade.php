@@ -65,8 +65,8 @@
             <hr class="sidebar-divider my-0">
 
             @if($role === 'alumni')
-                <li class="nav-item {{ request()->routeIs('alumni.kuesioner*') ? 'active' : '' }} px-2 my-2">
-                    <a class="nav-link btn btn-danger text-white font-weight-bold shadow-sm rounded" href="{{ route('alumni.kuesioner') }}">
+                <li class="nav-item {{ request()->routeIs('alumni.kuesioner*') ? 'active' : '' }}">
+                    <a class="nav-link btn btn-danger text-white font-weight-bold shadow-sm rounded mx-2 my-2" style="width: auto; padding: 0.65rem 1rem;" href="{{ route('alumni.kuesioner') }}">
                         <i class="fas fa-fw fa-edit text-white"></i>
                         <span>ISI KUESIONER</span>
                     </a>

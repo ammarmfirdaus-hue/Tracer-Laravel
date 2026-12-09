@@ -1,16 +1,140 @@
 @extends('layouts.app')
 
+@push('styles')
+<style>
+    .wizard-card {
+        border-radius: 12px;
+        overflow: hidden;
+        border: none;
+    }
+    .wizard-header {
+        background: linear-gradient(135deg, #224abe 0%, #4e73df 100%);
+        color: #fff;
+        padding: 1.75rem 1.5rem;
+        text-align: center;
+    }
+    .wizard-stepper {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 560px;
+        margin: 0 auto 2rem;
+        position: relative;
+    }
+    .wizard-stepper::before {
+        content: '';
+        position: absolute;
+        top: 18px;
+        left: 10%;
+        right: 10%;
+        height: 2px;
+        background: #e3e6f0;
+        z-index: 0;
+    }
+    .step-item {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        flex: 1;
+    }
+    .step-circle {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #e3e6f0;
+        color: #6e707e;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 6px;
+        transition: all 0.25s ease;
+    }
+    .step-item.active .step-circle {
+        background: #4e73df;
+        color: #fff;
+        box-shadow: 0 0 0 4px rgba(78, 115, 223, 0.2);
+    }
+    .step-item.completed .step-circle {
+        background: #1cc88a;
+        color: #fff;
+    }
+    .step-label {
+        font-size: 0.8rem;
+        color: #858796;
+        font-weight: 600;
+    }
+    .step-item.active .step-label {
+        color: #4e73df;
+    }
+    .step-item.completed .step-label {
+        color: #1cc88a;
+    }
+    .status-choice-card {
+        border: 2px solid #e3e6f0;
+        border-radius: 10px;
+        padding: 1rem 1.15rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        height: 100%;
+    }
+    .status-choice-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .status-choice-card.selected-bekerja { border-color: #4e73df; background: #f4f7ff; }
+    .status-choice-card.selected-kuliah { border-color: #1cc88a; background: #f2fbf7; }
+    .status-choice-card.selected-wirausaha { border-color: #36b9cc; background: #f1fbfd; }
+    .status-choice-card.selected-magang { border-color: #f6c23e; background: #fffdf3; }
+    .status-choice-card.selected-belum { border-color: #e74a3b; background: #fff5f4; }
+    .status-icon-box {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+    .rating-option {
+        border: 2px solid #e3e6f0;
+        border-radius: 10px;
+        padding: 0.75rem 0.5rem;
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.2s ease;
+        background: #fff;
+        height: 100%;
+    }
+    .rating-option:hover { transform: translateY(-2px); }
+    .rating-option.active-1 { border-color: #e74a3b; background: #fff5f4; color: #e74a3b; }
+    .rating-option.active-2 { border-color: #fd7e14; background: #fff8f1; color: #fd7e14; }
+    .rating-option.active-3 { border-color: #f6c23e; background: #fffdf3; color: #d39e00; }
+    .rating-option.active-4 { border-color: #1cc88a; background: #f2fbf7; color: #17a673; }
+    .rating-option.active-5 { border-color: #4e73df; background: #f4f7ff; color: #224abe; }
+</style>
+@endpush
+
 @section('content')
-<div class="container-fluid py-4">
+<div class="container-fluid py-3">
     <div class="row justify-content-center">
-        <div class="col-lg-10">
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-white py-3">
-                    <h5 class="m-0 font-weight-bold text-primary text-center">
-                        <i class="fas fa-clipboard-list mr-2"></i> Kuesioner Tracer Study Alumni
-                    </h5>
+        <div class="col-lg-9">
+            <div class="card shadow wizard-card">
+                <div class="wizard-header">
+                    <h4 class="font-weight-bold mb-1">
+                        <i class="fas fa-file-alt mr-2"></i> Form Kuesioner Alumni
+                    </h4>
+                    <p class="mb-0 small" style="opacity: 0.9;">
+                        Bantu kami meningkatkan kualitas pendidikan dengan mengisi kuesioner ini
+                    </p>
                 </div>
-                <div class="card-body p-4">
+
+                <div class="card-body p-4 p-md-5">
                     @if($errors->any())
                         <div class="alert alert-danger">
                             <ul class="mb-0">
@@ -21,283 +145,412 @@
                         </div>
                     @endif
 
+                    {{-- 4-Step Stepper --}}
+                    <div class="wizard-stepper">
+                        <div class="step-item active" data-step-indicator="1">
+                            <div class="step-circle">1</div>
+                            <div class="step-label">Data Diri</div>
+                        </div>
+                        <div class="step-item" data-step-indicator="2">
+                            <div class="step-circle">2</div>
+                            <div class="step-label">Status</div>
+                        </div>
+                        <div class="step-item" data-step-indicator="3">
+                            <div class="step-circle">3</div>
+                            <div class="step-label">Detail</div>
+                        </div>
+                        <div class="step-item" data-step-indicator="4">
+                            <div class="step-circle">4</div>
+                            <div class="step-label">Selesai</div>
+                        </div>
+                    </div>
+
                     <form id="wizardForm" method="POST" action="{{ route('alumni.kuesioner.store') }}">
                         @csrf
 
-                        <h6 class="font-weight-bold text-primary mb-3">1. Data Diri</h6>
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="font-weight-bold">Nama Lengkap</label>
-                                <input type="text" class="form-control bg-light" value="{{ $profile?->login?->nama ?? auth()->user()->nama }}" readonly />
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="font-weight-bold">Gender</label>
-                                <select class="form-control bg-light" id="gender_diri" name="gender" required>
-                                    <option value="">-- Pilih Gender --</option>
-                                    <option value="L" {{ old('gender', $profile?->gender) === 'L' ? 'selected' : '' }}>Laki-laki</option>
-                                    <option value="P" {{ old('gender', $profile?->gender) === 'P' ? 'selected' : '' }}>Perempuan</option>
-                                </select>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="font-weight-bold">Jurusan</label>
-                                <select name="id_jurusan" id="id_jurusan_diri" class="form-control bg-light" required>
-                                    <option value="">-- Pilih Jurusan --</option>
-                                    @foreach($jurusan as $j)
-                                        <option value="{{ $j->id_jurusan }}" {{ (string) old('id_jurusan', $profile?->id_jurusan) === (string) $j->id_jurusan ? 'selected' : '' }}>
-                                            {{ $j->nama_jurusan }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="font-weight-bold">Angkatan</label>
-                                <select name="id_angkatan" id="id_angkatan_kuesioner" class="form-control bg-light" required>
-                                    <option value="">-- Pilih Angkatan --</option>
-                                    @foreach($angkatan as $a)
-                                        <option value="{{ $a->id_angkatan }}"
-                                            data-masuk="{{ $a->tahun_masuk }}"
-                                            data-lulus="{{ $a->tahun_lulus }}"
-                                            {{ (string) old('id_angkatan', $profile?->id_angkatan) === (string) $a->id_angkatan ? 'selected' : '' }}>
-                                            Angkatan {{ $a->nomor_angkatan }} ({{ $a->tahun_masuk }} - {{ $a->tahun_lulus }})
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="col-md-3 mb-3">
-                                <label class="font-weight-bold">Tahun Masuk</label>
-                                <input type="number" id="tahun_masuk_kuesioner" class="form-control bg-light" value="{{ $profile?->angkatan?->tahun_masuk }}" readonly>
-                            </div>
-                            <div class="col-md-3 mb-3">
-                                <label class="font-weight-bold">Tahun Lulus</label>
-                                <input type="number" id="tahun_lulus_kuesioner" class="form-control bg-light" value="{{ $profile?->angkatan?->tahun_lulus }}" readonly>
-                            </div>
-                            <div class="col-md-3 mb-3">
-                                <label class="font-weight-bold">NISN</label>
-                                <input type="text" class="form-control bg-light" name="nisn" value="{{ old('nisn', $profile?->nisn) }}" required />
-                            </div>
-                            <div class="col-md-3 mb-3">
-                                <label class="font-weight-bold">No. HP</label>
-                                <input type="text" class="form-control bg-light" name="no_hp" value="{{ old('no_hp', $profile?->no_hp) }}" required />
-                            </div>
-                        </div>
-
-                        <hr>
-                        <h6 class="font-weight-bold text-primary mb-3">2. Status Saat Ini</h6>
-                        <div class="row mb-3">
-                            @foreach(['bekerja' => 'Bekerja', 'kuliah' => 'Kuliah', 'wirausaha' => 'Wirausaha', 'magang' => 'Magang', 'belum' => 'Belum Bekerja/Kuliah'] as $val => $label)
-                                <div class="col-md-4 mb-2">
-                                    <div class="custom-control custom-radio">
-                                        <input type="radio" id="status_{{ $val }}" name="status" value="{{ $val }}" class="custom-control-input status-radio" {{ old('status') === $val ? 'checked' : '' }} required>
-                                        <label class="custom-control-label font-weight-bold" for="status_{{ $val }}">{{ $label }}</label>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-
-                        {{-- Section Bekerja --}}
-                        <div id="section_bekerja" class="status-section border rounded p-3 mb-3 d-none">
-                            <h6 class="font-weight-bold text-primary">Detail Pekerjaan</h6>
+                        {{-- STEP 1: DATA DIRI --}}
+                        <div class="wizard-step" id="step-1">
+                            <h5 class="font-weight-bold text-primary mb-3">
+                                <span class="badge badge-primary rounded-circle p-2 mr-2"><i class="fas fa-user"></i></span>
+                                Data Diri Alumni
+                            </h5>
                             <div class="row">
                                 <div class="col-md-6 mb-3">
-                                    <label>Perusahaan</label>
-                                    <select class="form-control" id="id_perusahaan" name="id_perusahaan" style="width: 100%;">
-                                        <option value="">-- Pilih Perusahaan --</option>
-                                        @foreach($perusahaan as $p)
-                                            <option value="{{ $p->id_perusahaan }}" data-alamat="{{ $p->alamat_perusahaan }}" {{ (string) old('id_perusahaan') === (string) $p->id_perusahaan ? 'selected' : '' }}>
-                                                {{ $p->nama_perusahaan }}
+                                    <label class="font-weight-bold">Nama Lengkap <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control bg-light" value="{{ $profile?->login?->nama ?? auth()->user()->nama }}" readonly />
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="font-weight-bold">Gender <span class="text-danger">*</span></label>
+                                    <select class="form-control bg-light" id="gender_diri" name="gender" required>
+                                        <option value="">-- Pilih Gender --</option>
+                                        <option value="L" {{ old('gender', $profile?->gender) === 'L' ? 'selected' : '' }}>Laki-laki</option>
+                                        <option value="P" {{ old('gender', $profile?->gender) === 'P' ? 'selected' : '' }}>Perempuan</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="font-weight-bold">Jurusan <span class="text-danger">*</span></label>
+                                    <select name="id_jurusan" id="id_jurusan_diri" class="form-control bg-light" required>
+                                        <option value="">-- Pilih Jurusan --</option>
+                                        @foreach($jurusan as $j)
+                                            <option value="{{ $j->id_jurusan }}" {{ (string) old('id_jurusan', $profile?->id_jurusan) === (string) $j->id_jurusan ? 'selected' : '' }}>
+                                                {{ $j->nama_jurusan }}
                                             </option>
                                         @endforeach
                                     </select>
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label>Jabatan</label>
-                                    <input type="text" class="form-control" name="jabatan" value="{{ old('jabatan') }}" placeholder="Contoh: Operator Produksi" />
-                                </div>
-                                <div class="col-md-12 mb-3">
-                                    <label>Alamat Perusahaan</label>
-                                    <input type="text" class="form-control" id="alamat_perusahaan" name="alamat_perusahaan" value="{{ old('alamat_perusahaan') }}" />
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label>Status Pekerjaan</label>
-                                    <select class="form-control" name="status_pekerjaan">
-                                        <option value="">-- Pilih --</option>
-                                        @foreach(['Tetap', 'Kontrak', 'Freelance'] as $sp)
-                                            <option value="{{ $sp }}" {{ old('status_pekerjaan') === $sp ? 'selected' : '' }}>{{ $sp }}</option>
+                                    <label class="font-weight-bold">Angkatan <span class="text-danger">*</span></label>
+                                    <select name="id_angkatan" id="id_angkatan_kuesioner" class="form-control bg-light" required>
+                                        <option value="">-- Pilih Angkatan --</option>
+                                        @foreach($angkatan as $a)
+                                            <option value="{{ $a->id_angkatan }}"
+                                                data-masuk="{{ $a->tahun_masuk }}"
+                                                data-lulus="{{ $a->tahun_lulus }}"
+                                                {{ (string) old('id_angkatan', $profile?->id_angkatan) === (string) $a->id_angkatan ? 'selected' : '' }}>
+                                                Angkatan {{ $a->nomor_angkatan }} ({{ $a->tahun_masuk }} - {{ $a->tahun_lulus }})
+                                            </option>
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="col-md-4 mb-3">
-                                    <label>Pendapatan (Rp)</label>
-                                    <input type="text" class="form-control" name="pendapatan" value="{{ old('pendapatan') }}" placeholder="Contoh: 4.500.000" />
+                                <div class="col-md-3 mb-3">
+                                    <label class="font-weight-bold">Tahun Masuk</label>
+                                    <input type="number" id="tahun_masuk_kuesioner" class="form-control bg-light" value="{{ $profile?->angkatan?->tahun_masuk }}" readonly>
                                 </div>
-                                <div class="col-md-2 mb-3">
-                                    <label>Tahun Mulai</label>
-                                    <input type="number" class="form-control" name="tahun_mulai" value="{{ old('tahun_mulai') }}" placeholder="2024" min="1900" max="2099" />
+                                <div class="col-md-3 mb-3">
+                                    <label class="font-weight-bold">Tahun Lulus</label>
+                                    <input type="number" id="tahun_lulus_kuesioner" class="form-control bg-light" value="{{ $profile?->angkatan?->tahun_lulus }}" readonly>
                                 </div>
-                                <div class="col-md-2 mb-3">
-                                    <label>Tahun Selesai</label>
-                                    <input type="number" class="form-control" name="tahun_selesai" value="{{ old('tahun_selesai') }}" placeholder="Opsional" min="1900" max="2099" />
+                                <div class="col-md-3 mb-3">
+                                    <label class="font-weight-bold">NISN <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control bg-light" id="nisn_diri" name="nisn" value="{{ old('nisn', $profile?->nisn) }}" required />
                                 </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="font-weight-bold">No. HP <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control bg-light" id="no_hp_diri" name="no_hp" value="{{ old('no_hp', $profile?->no_hp) }}" required />
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-end mt-4">
+                                <button type="button" class="btn btn-primary px-4" onclick="nextStep(1)">
+                                    Selanjutnya <i class="fas fa-chevron-right ml-1"></i>
+                                </button>
                             </div>
                         </div>
 
-                        {{-- Section Kuliah --}}
-                        <div id="section_kuliah" class="status-section border rounded p-3 mb-3 d-none">
-                            <h6 class="font-weight-bold text-success">Detail Kuliah</h6>
+                        {{-- STEP 2: STATUS SAAT INI --}}
+                        <div class="wizard-step d-none" id="step-2">
+                            <h5 class="font-weight-bold text-primary mb-2">
+                                <span class="badge badge-primary rounded-circle p-2 mr-2"><i class="fas fa-briefcase"></i></span>
+                                Status Saat Ini <span class="text-danger">*</span>
+                            </h5>
+                            <p class="text-muted text-center mb-4">Pilih salah satu status yang paling menggambarkan kondisi Anda saat ini:</p>
+
+                            @php
+                                $statusCards = [
+                                    ['val' => 'bekerja', 'title' => 'Bekerja', 'desc' => 'Karyawan swasta, PNS, honorer, dll.', 'icon' => 'fa-building', 'bg' => '#e8eeff', 'color' => '#4e73df'],
+                                    ['val' => 'kuliah', 'title' => 'Kuliah', 'desc' => 'Melanjutkan pendidikan ke jenjang tinggi.', 'icon' => 'fa-university', 'bg' => '#e6f9f1', 'color' => '#1cc88a'],
+                                    ['val' => 'wirausaha', 'title' => 'Wirausaha', 'desc' => 'Memiliki usaha sendiri atau bisnis mandiri.', 'icon' => 'fa-store', 'bg' => '#e5f7fa', 'color' => '#36b9cc'],
+                                    ['val' => 'magang', 'title' => 'Program Magang/Luar Negeri', 'desc' => 'Mengikuti magang Luar Negeri/sejenis.', 'icon' => 'fa-user-tie', 'bg' => '#fff8e1', 'color' => '#f6c23e'],
+                                    ['val' => 'belum', 'title' => 'Belum ada Kegiatan/Lainnya', 'desc' => 'Sedang mencari pekerjaan/kuliah atau beristirahat.', 'icon' => 'fa-clock', 'bg' => '#fdecea', 'color' => '#e74a3b'],
+                                ];
+                            @endphp
+
                             <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label>Nama Kampus</label>
-                                    <input type="text" class="form-control" name="kampus" value="{{ old('kampus') }}" />
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <label>Alamat Kampus</label>
-                                    <input type="text" class="form-control" name="alamat_kampus" value="{{ old('alamat_kampus') }}" />
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label>Fakultas</label>
-                                    <input type="text" class="form-control" name="fakultas" value="{{ old('fakultas') }}" />
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label>Program Studi</label>
-                                    <input type="text" class="form-control" name="prodi" value="{{ old('prodi') }}" />
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label>IPK</label>
-                                    <input type="number" step="0.01" min="0" max="4" class="form-control" name="ipk" value="{{ old('ipk') }}" />
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <label>Tanggal Masuk</label>
-                                    <input type="date" class="form-control" name="tanggal_masuk" value="{{ old('tanggal_masuk') }}" />
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <label>Tanggal Lulus (Opsional)</label>
-                                    <input type="date" class="form-control" name="tanggal_lulus" value="{{ old('tanggal_lulus') }}" />
-                                </div>
+                                @foreach($statusCards as $idx => $card)
+                                    <div class="{{ $idx === 4 ? 'col-12' : 'col-md-6' }} mb-3">
+                                        <label class="status-choice-card mb-0" data-status-card="{{ $card['val'] }}">
+                                            <input type="radio" name="status" value="{{ $card['val'] }}" class="d-none status-radio" {{ old('status') === $card['val'] ? 'checked' : '' }} required>
+                                            <div class="status-icon-box" style="background: {{ $card['bg'] }}; color: {{ $card['color'] }};">
+                                                <i class="fas {{ $card['icon'] }}"></i>
+                                            </div>
+                                            <div>
+                                                <div class="font-weight-bold text-dark">{{ $card['title'] }}</div>
+                                                <small class="text-muted">{{ $card['desc'] }}</small>
+                                            </div>
+                                        </label>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-4">
+                                <button type="button" class="btn btn-light border px-4" onclick="goToStep(1)">
+                                    <i class="fas fa-chevron-left mr-1"></i> Kembali
+                                </button>
+                                <button type="button" class="btn btn-primary px-4" onclick="nextStep(2)">
+                                    Selanjutnya <i class="fas fa-chevron-right ml-1"></i>
+                                </button>
                             </div>
                         </div>
 
-                        {{-- Section Wirausaha --}}
-                        <div id="section_wirausaha" class="status-section border rounded p-3 mb-3 d-none">
-                            <h6 class="font-weight-bold text-info">Detail Wirausaha</h6>
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label>Jenis Usaha</label>
-                                    <input type="text" class="form-control" name="jenis_usaha" value="{{ old('jenis_usaha') }}" />
+                        {{-- STEP 3: DETAIL SESUAI STATUS --}}
+                        <div class="wizard-step d-none" id="step-3">
+                            {{-- Bekerja --}}
+                            <div id="section_bekerja" class="status-section border border-primary rounded p-4 mb-3 d-none" style="background:#f9fbff;">
+                                <h5 class="font-weight-bold text-primary mb-3"><i class="fas fa-building mr-2"></i> Detail Pekerjaan</h5>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="font-weight-bold">Perusahaan <span class="text-danger">*</span></label>
+                                        <select class="form-control" id="id_perusahaan" name="id_perusahaan" style="width: 100%;">
+                                            <option value="">-- Pilih Perusahaan --</option>
+                                            @foreach($perusahaan as $p)
+                                                <option value="{{ $p->id_perusahaan }}" data-alamat="{{ $p->alamat_perusahaan }}" {{ (string) old('id_perusahaan') === (string) $p->id_perusahaan ? 'selected' : '' }}>
+                                                    {{ $p->nama_perusahaan }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="font-weight-bold">Jabatan <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="jabatan" value="{{ old('jabatan') }}" placeholder="Contoh: Operator Produksi" />
+                                    </div>
+                                    <div class="col-md-12 mb-3">
+                                        <label class="font-weight-bold">Alamat Perusahaan</label>
+                                        <input type="text" class="form-control" id="alamat_perusahaan" name="alamat_perusahaan" value="{{ old('alamat_perusahaan') }}" />
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="font-weight-bold">Status Pekerjaan <span class="text-danger">*</span></label>
+                                        <select class="form-control" name="status_pekerjaan">
+                                            <option value="">-- Pilih --</option>
+                                            @foreach(['Tetap', 'Kontrak', 'Freelance'] as $sp)
+                                                <option value="{{ $sp }}" {{ old('status_pekerjaan') === $sp ? 'selected' : '' }}>{{ $sp }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="font-weight-bold">Pendapatan (Rp)</label>
+                                        <input type="text" class="form-control" name="pendapatan" value="{{ old('pendapatan') }}" placeholder="Contoh: 4.500.000" />
+                                    </div>
+                                    <div class="col-md-2 mb-3">
+                                        <label class="font-weight-bold">Tahun Mulai</label>
+                                        <input type="number" class="form-control" name="tahun_mulai" value="{{ old('tahun_mulai') }}" placeholder="2024" min="1900" max="2099" />
+                                    </div>
+                                    <div class="col-md-2 mb-3">
+                                        <label class="font-weight-bold">Tahun Selesai</label>
+                                        <input type="number" class="form-control" name="tahun_selesai" value="{{ old('tahun_selesai') }}" placeholder="Opsional" min="1900" max="2099" />
+                                    </div>
                                 </div>
-                                <div class="col-md-6 mb-3">
-                                    <label>Lokasi Usaha</label>
-                                    <input type="text" class="form-control" name="lokasi_usaha" value="{{ old('lokasi_usaha') }}" />
+                            </div>
+
+                            {{-- Kuliah --}}
+                            <div id="section_kuliah" class="status-section border border-success rounded p-4 mb-3 d-none" style="background:#f6fdf9;">
+                                <h5 class="font-weight-bold text-success mb-3"><i class="fas fa-university mr-2"></i> Detail Kuliah</h5>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="font-weight-bold">Nama Kampus <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="kampus" value="{{ old('kampus') }}" />
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="font-weight-bold">Alamat Kampus <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="alamat_kampus" value="{{ old('alamat_kampus') }}" />
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="font-weight-bold">Fakultas</label>
+                                        <input type="text" class="form-control" name="fakultas" value="{{ old('fakultas') }}" />
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="font-weight-bold">Program Studi <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="prodi" value="{{ old('prodi') }}" />
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="font-weight-bold">IPK</label>
+                                        <input type="number" step="0.01" min="0" max="4" class="form-control" name="ipk" value="{{ old('ipk') }}" />
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="font-weight-bold">Tanggal Masuk</label>
+                                        <input type="date" class="form-control" name="tanggal_masuk" value="{{ old('tanggal_masuk') }}" />
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="font-weight-bold">Tanggal Lulus (Opsional)</label>
+                                        <input type="date" class="form-control" name="tanggal_lulus" value="{{ old('tanggal_lulus') }}" />
+                                    </div>
                                 </div>
-                                <div class="col-md-4 mb-3">
-                                    <label>Lama Usaha</label>
-                                    <input type="text" class="form-control" name="lama_usaha" value="{{ old('lama_usaha') }}" />
+                            </div>
+
+                            {{-- Wirausaha --}}
+                            <div id="section_wirausaha" class="status-section border border-info rounded p-4 mb-3 d-none" style="background:#f5fcfd;">
+                                <h5 class="font-weight-bold text-info mb-3"><i class="fas fa-store mr-2"></i> Detail Wirausaha</h5>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="font-weight-bold">Jenis Usaha <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="jenis_usaha" value="{{ old('jenis_usaha') }}" />
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="font-weight-bold">Lokasi Usaha <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="lokasi_usaha" value="{{ old('lokasi_usaha') }}" />
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="font-weight-bold">Lama Usaha</label>
+                                        <input type="text" class="form-control" name="lama_usaha" value="{{ old('lama_usaha') }}" />
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="font-weight-bold">Membuka Lapangan Kerja?</label>
+                                        <select class="form-control" name="lapangan_kerja">
+                                            <option value="Ya" {{ old('lapangan_kerja') === 'Ya' ? 'selected' : '' }}>Ya</option>
+                                            <option value="Tidak" {{ old('lapangan_kerja') === 'Tidak' ? 'selected' : '' }}>Tidak</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="font-weight-bold">Motivasi <span class="text-danger">*</span></label>
+                                        <select class="form-control" name="motivasi">
+                                            <option value="Mandiri">Ingin Mandiri</option>
+                                            <option value="Peluang">Melihat Peluang</option>
+                                            <option value="Hobi">Hobi / Minat</option>
+                                            <option value="Keluarga">Usaha Keluarga</option>
+                                        </select>
+                                    </div>
                                 </div>
-                                <div class="col-md-4 mb-3">
-                                    <label>Membuka Lapangan Kerja?</label>
-                                    <select class="form-control" name="lapangan_kerja">
-                                        <option value="Ya" {{ old('lapangan_kerja') === 'Ya' ? 'selected' : '' }}>Ya</option>
-                                        <option value="Tidak" {{ old('lapangan_kerja') === 'Tidak' ? 'selected' : '' }}>Tidak</option>
-                                    </select>
+                            </div>
+
+                            {{-- Magang --}}
+                            <div id="section_magang" class="status-section border border-warning rounded p-4 mb-3 d-none" style="background:#fffdf6;">
+                                <h5 class="font-weight-bold text-warning mb-3"><i class="fas fa-user-tie mr-2"></i> Detail Program Magang / Luar Negeri</h5>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="font-weight-bold">Tempat Magang <span class="text-danger">*</span></label>
+                                        <select name="id_tempat_magang" id="tempat_magang_kuesioner" class="form-control">
+                                            <option value="">-- Pilih Tempat Magang --</option>
+                                            @foreach($tempat_magang as $tm)
+                                                <option value="{{ $tm->id_tempat_magang }}" data-lokasi="{{ $tm->lokasi }}">{{ $tm->nama_tempat }}</option>
+                                            @endforeach
+                                            <option value="lainnya">Lainnya (Input Manual)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="font-weight-bold">Lokasi Magang</label>
+                                        <input type="text" name="lokasi_magang" id="lokasi_magang_kuesioner" class="form-control bg-light" readonly>
+                                    </div>
+                                    <div class="col-md-6 mb-3 d-none" id="magang_baru_wrap">
+                                        <label class="font-weight-bold">Nama Tempat Magang Baru <span class="text-danger">*</span></label>
+                                        <input type="text" name="tempat_magang_baru" class="form-control">
+                                    </div>
+                                    <div class="col-md-6 mb-3 d-none" id="lokasi_baru_wrap">
+                                        <label class="font-weight-bold">Lokasi Magang Baru <span class="text-danger">*</span></label>
+                                        <input type="text" name="lokasi_magang_baru" class="form-control">
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="font-weight-bold">Durasi Magang (Bulan) <span class="text-danger">*</span></label>
+                                        <input type="number" class="form-control" name="durasi_magang" value="{{ old('durasi_magang') }}" />
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="font-weight-bold">Manfaat Magang</label>
+                                        <select class="form-control" name="manfaat_magang">
+                                            <option value="Sangat Bermanfaat">Sangat Bermanfaat</option>
+                                            <option value="Bermanfaat">Bermanfaat</option>
+                                            <option value="Cukup">Cukup</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="font-weight-bold">Pelajaran/Skill Diperoleh</label>
+                                        <input type="text" class="form-control" name="pelajaran_magang" value="{{ old('pelajaran_magang') }}" />
+                                    </div>
                                 </div>
-                                <div class="col-md-4 mb-3">
-                                    <label>Motivasi</label>
-                                    <select class="form-control" name="motivasi">
-                                        <option value="Mandiri">Ingin Mandiri</option>
-                                        <option value="Peluang">Melihat Peluang</option>
-                                        <option value="Hobi">Hobi / Minat</option>
-                                        <option value="Keluarga">Usaha Keluarga</option>
-                                    </select>
+                            </div>
+
+                            {{-- Belum --}}
+                            <div id="section_belum" class="status-section border border-danger rounded p-4 mb-3 d-none" style="background:#fff7f6;">
+                                <h5 class="font-weight-bold text-danger mb-3"><i class="fas fa-clock mr-2"></i> Detail Aktivitas Saat Ini</h5>
+                                <div class="mb-3">
+                                    <label class="font-weight-bold">Aktivitas Saat Ini <span class="text-danger">*</span></label>
+                                    <textarea class="form-control" name="aktivitas_saat_ini" rows="3">{{ old('aktivitas_saat_ini') }}</textarea>
                                 </div>
+                                <div class="mb-3">
+                                    <label class="font-weight-bold">Rencana ke Depan</label>
+                                    <textarea class="form-control" name="rencana_ke_depan" rows="3">{{ old('rencana_ke_depan') }}</textarea>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-4">
+                                <button type="button" class="btn btn-light border px-4" onclick="goToStep(2)">
+                                    <i class="fas fa-chevron-left mr-1"></i> Kembali
+                                </button>
+                                <button type="button" class="btn btn-primary px-4" onclick="nextStep(3)">
+                                    Selanjutnya <i class="fas fa-chevron-right ml-1"></i>
+                                </button>
                             </div>
                         </div>
 
-                        {{-- Section Magang --}}
-                        <div id="section_magang" class="status-section border rounded p-3 mb-3 d-none">
-                            <h6 class="font-weight-bold text-warning">Detail Program Magang</h6>
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label>Tempat Magang</label>
-                                    <select name="id_tempat_magang" id="tempat_magang_kuesioner" class="form-control">
-                                        <option value="">-- Pilih Tempat Magang --</option>
-                                        @foreach($tempat_magang as $tm)
-                                            <option value="{{ $tm->id_tempat_magang }}" data-lokasi="{{ $tm->lokasi }}">{{ $tm->nama_tempat }}</option>
-                                        @endforeach
-                                        <option value="lainnya">Lainnya (Input Manual)</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <label>Lokasi Magang</label>
-                                    <input type="text" name="lokasi_magang" id="lokasi_magang_kuesioner" class="form-control bg-light" readonly>
-                                </div>
-                                <div class="col-md-6 mb-3 d-none" id="magang_baru_wrap">
-                                    <label>Nama Tempat Magang Baru</label>
-                                    <input type="text" name="tempat_magang_baru" class="form-control">
-                                </div>
-                                <div class="col-md-6 mb-3 d-none" id="lokasi_baru_wrap">
-                                    <label>Lokasi Magang Baru</label>
-                                    <input type="text" name="lokasi_magang_baru" class="form-control">
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label>Durasi Magang (Bulan)</label>
-                                    <input type="number" class="form-control" name="durasi_magang" value="{{ old('durasi_magang') }}" />
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label>Manfaat Magang</label>
-                                    <select class="form-control" name="manfaat_magang">
-                                        <option value="Sangat Bermanfaat">Sangat Bermanfaat</option>
-                                        <option value="Bermanfaat">Bermanfaat</option>
-                                        <option value="Cukup">Cukup</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label>Pelajaran/Skill Diperoleh</label>
-                                    <input type="text" class="form-control" name="pelajaran_magang" value="{{ old('pelajaran_magang') }}" />
-                                </div>
-                            </div>
-                        </div>
+                        {{-- STEP 4: SELESAI & EVALUASI --}}
+                        <div class="wizard-step d-none" id="step-4">
+                            <h5 class="font-weight-bold text-primary mb-3">
+                                <span class="badge badge-primary rounded-circle p-2 mr-2"><i class="fas fa-check"></i></span>
+                                Evaluasi & Penyelesaian
+                            </h5>
 
-                        {{-- Section Belum --}}
-                        <div id="section_belum" class="status-section border rounded p-3 mb-3 d-none">
-                            <h6 class="font-weight-bold text-danger">Detail Aktivitas Saat Ini</h6>
-                            <div class="mb-3">
-                                <label>Aktivitas Saat Ini</label>
-                                <textarea class="form-control" name="aktivitas_saat_ini" rows="3">{{ old('aktivitas_saat_ini') }}</textarea>
+                            <div class="form-group mb-4">
+                                <label class="font-weight-bold">Status Display <span class="text-danger">*</span></label>
+                                <div class="custom-control custom-radio">
+                                    <input type="radio" id="statusAktif" name="status_display" class="custom-control-input" value="Aktif" checked>
+                                    <label class="custom-control-label" for="statusAktif">
+                                        <span class="badge badge-success">Aktif</span> - Tampilkan sebagai status utama saat ini
+                                    </label>
+                                </div>
+                                <div class="custom-control custom-radio mt-2">
+                                    <input type="radio" id="statusNonaktif" name="status_display" class="custom-control-input" value="Nonaktif">
+                                    <label class="custom-control-label" for="statusNonaktif">
+                                        <span class="badge badge-secondary">Nonaktif</span> - Simpan ke riwayat pengisian
+                                    </label>
+                                </div>
                             </div>
-                            <div class="mb-3">
-                                <label>Rencana ke Depan</label>
-                                <textarea class="form-control" name="rencana_ke_depan" rows="3">{{ old('rencana_ke_depan') }}</textarea>
-                            </div>
-                        </div>
 
-                        <hr>
-                        <h6 class="font-weight-bold text-primary mb-3">3. Evaluasi & Masukan</h6>
-                        <div class="mb-3">
-                            <label class="font-weight-bold">Status Display</label><br>
-                            <div class="custom-control custom-radio custom-control-inline">
-                                <input type="radio" id="statusAktif" name="status_display" class="custom-control-input" value="Aktif" checked>
-                                <label class="custom-control-label" for="statusAktif">Aktif</label>
+                            <div class="form-group mb-3">
+                                <label class="font-weight-bold">Tantangan Setelah Lulus</label>
+                                <textarea class="form-control" name="tantangan_lulus" rows="3" placeholder="Misal: Kesulitan mencari kerja, persaingan ketat, atau tantangan finansial...">{{ old('tantangan_lulus') }}</textarea>
                             </div>
-                            <div class="custom-control custom-radio custom-control-inline">
-                                <input type="radio" id="statusNonaktif" name="status_display" class="custom-control-input" value="Nonaktif">
-                                <label class="custom-control-label" for="statusNonaktif">Nonaktif</label>
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <label class="font-weight-bold">Tantangan Setelah Lulus</label>
-                            <textarea class="form-control" name="tantangan_lulus" rows="3">{{ old('tantangan_lulus') }}</textarea>
-                        </div>
-                        <div class="mb-3">
-                            <label class="font-weight-bold">Masukan / Feedback untuk Sekolah</label>
-                            <textarea class="form-control" id="feedback" name="feedback" rows="3" required>{{ old('feedback') }}</textarea>
-                        </div>
-                        <div class="mb-4">
-                            <label class="font-weight-bold">Kesesuaian Jurusan (1 - 5)</label>
-                            <input type="range" class="custom-range" id="kesesuaian_jurusan" name="kesesuaian_jurusan" min="1" max="5" value="{{ old('kesesuaian_jurusan', 3) }}" step="1">
-                        </div>
 
-                        <button type="submit" class="btn btn-primary btn-block">
-                            <i class="fas fa-paper-plane mr-1"></i> Simpan Kuesioner
-                        </button>
+                            <div class="form-group mb-4">
+                                <label class="font-weight-bold">Feedback untuk Program Pendidikan <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="feedback" name="feedback" rows="3" placeholder="Contoh: Kurikulum perlu disesuaikan dengan industri..." required>{{ old('feedback') }}</textarea>
+                            </div>
+
+                            {{-- Interactive Kesesuaian Jurusan 1-5 --}}
+                            <div class="form-group mb-4">
+                                <label class="font-weight-bold d-block">
+                                    Seberapa Sesuai Kegiatan Saat Ini dengan Jurusan SMK Anda? <span class="text-danger">*</span>
+                                </label>
+                                <small class="text-muted d-block mb-3">Pilih salah satu tingkat kesesuaian di bawah ini:</small>
+
+                                @php
+                                    $selectedRating = (int) old('kesesuaian_jurusan', 3);
+                                    $ratings = [
+                                        1 => ['label' => 'Sangat Tidak Sesuai', 'icon' => 'fa-frown'],
+                                        2 => ['label' => 'Tidak Sesuai', 'icon' => 'fa-meh-rolling-eyes'],
+                                        3 => ['label' => 'Cukup Sesuai', 'icon' => 'fa-meh'],
+                                        4 => ['label' => 'Sesuai', 'icon' => 'fa-smile'],
+                                        5 => ['label' => 'Sangat Sesuai', 'icon' => 'fa-grin-stars'],
+                                    ];
+                                @endphp
+                                <input type="hidden" name="kesesuaian_jurusan" id="kesesuaian_jurusan" value="{{ $selectedRating }}">
+                                <div class="row">
+                                    @foreach($ratings as $score => $meta)
+                                        <div class="col-6 col-md mb-2">
+                                            <div class="rating-option {{ $selectedRating === $score ? 'active-'.$score : '' }}" data-rating="{{ $score }}" onclick="selectRating({{ $score }})">
+                                                <i class="fas {{ $meta['icon'] }} fa-lg mb-1 d-block"></i>
+                                                <div class="font-weight-bold">{{ $score }}</div>
+                                                <small style="font-size: 11px;">{{ $meta['label'] }}</small>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+
+                            <div class="card bg-light border-0 mb-4 p-3">
+                                <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" class="custom-control-input" id="termCheck" required>
+                                    <label class="custom-control-label small text-muted" for="termCheck">
+                                        Saya menyatakan bahwa data yang saya masukkan adalah benar dan dapat dipertanggungjawabkan. <span class="text-danger">*</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <button type="button" class="btn btn-light border px-4" onclick="goToStep(3)">
+                                    <i class="fas fa-chevron-left mr-1"></i> Kembali
+                                </button>
+                                <button type="submit" class="btn btn-success px-4 shadow-sm">
+                                    <i class="fas fa-paper-plane mr-1"></i> Simpan Kuesioner
+                                </button>
+                            </div>
+                        </div>
                     </form>
                 </div>
             </div>
@@ -308,6 +561,50 @@
 
 @push('scripts')
 <script>
+    let currentStep = 1;
+
+    function goToStep(step) {
+        currentStep = step;
+        document.querySelectorAll('.wizard-step').forEach(el => el.classList.add('d-none'));
+        document.getElementById('step-' + step)?.classList.remove('d-none');
+
+        document.querySelectorAll('.step-item').forEach(item => {
+            const s = parseInt(item.dataset.stepIndicator, 10);
+            const circle = item.querySelector('.step-circle');
+            item.classList.remove('active', 'completed');
+            if (s < step) {
+                item.classList.add('completed');
+                circle.innerHTML = '<i class="fas fa-check"></i>';
+            } else if (s === step) {
+                item.classList.add('active');
+                circle.textContent = s;
+            } else {
+                circle.textContent = s;
+            }
+        });
+    }
+
+    function nextStep(step) {
+        if (step === 1) {
+            const req1 = ['gender_diri', 'id_jurusan_diri', 'id_angkatan_kuesioner', 'nisn_diri', 'no_hp_diri'];
+            for (const id of req1) {
+                if (!document.getElementById(id)?.value) {
+                    Swal.fire({ icon: 'warning', title: 'Lengkapi Data Diri', text: 'Mohon isi semua field bertanda * pada Data Diri.' });
+                    return;
+                }
+            }
+        }
+        if (step === 2) {
+            const selected = document.querySelector('input[name="status"]:checked');
+            if (!selected) {
+                Swal.fire({ icon: 'warning', title: 'Pilih Status', text: 'Silakan pilih salah satu status Anda saat ini.' });
+                return;
+            }
+            toggleStatusSection(selected.value);
+        }
+        goToStep(step + 1);
+    }
+
     function toggleStatusSection(status) {
         document.querySelectorAll('.status-section').forEach(el => el.classList.add('d-none'));
         if (status) {
@@ -315,12 +612,41 @@
         }
     }
 
-    document.querySelectorAll('.status-radio').forEach(radio => {
-        radio.addEventListener('change', function() {
-            toggleStatusSection(this.value);
+    function selectRating(score) {
+        document.getElementById('kesesuaian_jurusan').value = score;
+        document.querySelectorAll('.rating-option').forEach(el => {
+            el.classList.remove('active-1', 'active-2', 'active-3', 'active-4', 'active-5');
+            if (parseInt(el.dataset.rating, 10) === score) {
+                el.classList.add('active-' + score);
+            }
         });
-        if (radio.checked) {
+    }
+
+    document.querySelectorAll('.status-choice-card').forEach(card => {
+        card.addEventListener('click', function() {
+            const radio = this.querySelector('.status-radio');
+            radio.checked = true;
+            document.querySelectorAll('.status-choice-card').forEach(c => {
+                c.classList.remove('selected-bekerja', 'selected-kuliah', 'selected-wirausaha', 'selected-magang', 'selected-belum');
+            });
+            this.classList.add('selected-' + radio.value);
             toggleStatusSection(radio.value);
+        });
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const preChecked = document.querySelector('input[name="status"]:checked');
+        if (preChecked) {
+            preChecked.closest('.status-choice-card')?.classList.add('selected-' + preChecked.value);
+            toggleStatusSection(preChecked.value);
+        }
+
+        if ($('#id_perusahaan').length && $.fn.select2) {
+            $('#id_perusahaan').select2({ placeholder: '-- Pilih Perusahaan --', width: '100%' });
+            $('#id_perusahaan').on('change', function() {
+                const alamat = $(this).find(':selected').data('alamat') || '';
+                document.getElementById('alamat_perusahaan').value = alamat;
+            });
         }
     });
 
@@ -328,11 +654,6 @@
         const opt = this.options[this.selectedIndex];
         document.getElementById('tahun_masuk_kuesioner').value = opt?.dataset?.masuk || '';
         document.getElementById('tahun_lulus_kuesioner').value = opt?.dataset?.lulus || '';
-    });
-
-    document.getElementById('id_perusahaan')?.addEventListener('change', function() {
-        const opt = this.options[this.selectedIndex];
-        document.getElementById('alamat_perusahaan').value = opt?.dataset?.alamat || '';
     });
 
     document.getElementById('tempat_magang_kuesioner')?.addEventListener('change', function() {
