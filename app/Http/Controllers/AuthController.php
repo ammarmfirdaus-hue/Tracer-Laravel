@@ -92,7 +92,7 @@ class AuthController extends Controller
                 'email' => $validated['email'],
                 'password' => $validated['password'],
                 'role' => 'alumni',
-                'status' => true,
+                'status' => false,
             ]);
 
             Profile::create([
@@ -102,7 +102,7 @@ class AuthController extends Controller
             ]);
         });
 
-        return redirect()->route('login')->with('r_success', 'Registrasi berhasil, silakan login');
+        return redirect()->route('login')->with('r_success', 'Registrasi berhasil! Akun Anda menunggu persetujuan Admin sebelum dapat login.');
     }
 
     public function logout(Request $request): RedirectResponse

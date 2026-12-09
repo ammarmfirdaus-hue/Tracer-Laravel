@@ -79,6 +79,8 @@ Route::middleware(['auth', 'role:admin,kepsek', 'throttle:admin-crud'])->group(f
 
     // Kelola Alumni
     Route::get('/admin_alumni', [AdminAlumniController::class, 'index'])->name('admin.alumni.index');
+    Route::post('/admin_alumni/approve/{id_profile}', [AdminAlumniController::class, 'approve'])->name('admin.alumni.approve');
+    Route::post('/admin_alumni/deactivate/{id_profile}', [AdminAlumniController::class, 'deactivate'])->name('admin.alumni.deactivate');
     Route::get('/admin_alumni/edit/{id_profile}', [AdminAlumniController::class, 'edit'])->name('admin.alumni.edit');
     Route::post('/admin_alumni/update/{id_profile}', [AdminAlumniController::class, 'update'])->name('admin.alumni.update');
     Route::delete('/admin_alumni/delete/{id_profile}', [AdminAlumniController::class, 'destroy'])->name('admin.alumni.destroy');

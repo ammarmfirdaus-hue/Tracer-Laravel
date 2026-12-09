@@ -2,43 +2,152 @@
 
 @section('content')
 <div class="container-fluid">
-    <h4 class="font-weight-bold text-primary mb-3">Data Alumni</h4>
-    <div class="card shadow-sm">
+    {{-- Tabel Alumni Belum Aktif (Menunggu Persetujuan) --}}
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center">
+            <h5 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-users mr-2"></i> Kelola Data Alumni
+                <span class="badge badge-secondary ml-1">Belum Aktif</span>
+            </h5>
+            <div class="mt-2 mt-md-0">
+                <a href="{{ route('admin.laporan.export.excel') }}" class="btn btn-success btn-sm mr-1">
+                    <i class="fas fa-file-excel mr-1"></i> Export Excel
+                </a>
+                <a href="{{ route('admin.laporan.export.pdf') }}" target="_blank" class="btn btn-danger btn-sm">
+                    <i class="fas fa-file-pdf mr-1"></i> Export PDF
+                </a>
+            </div>
+        </div>
         <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-bordered table-hover">
+                <table class="table table-enhanced init-datatable" width="100%">
                     <thead>
                         <tr>
-                            <th>No</th>
-                            <th>Nama</th>
-                            <th>Email</th>
-                            <th>Jurusan</th>
-                            <th>Angkatan</th>
-                            <th>No. HP</th>
-                            <th>Aksi</th>
+                            <th>NO</th>
+                            <th>NAMA</th>
+                            <th>JURUSAN</th>
+                            <th>ANGKATAN</th>
+                            <th>GENDER</th>
+                            <th>NO HP</th>
+                            <th>STATUS AKUN</th>
+                            <th>AKSI</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($alumni as $i => $row)
+                        @foreach($alumni_pending as $i => $row)
                             <tr>
                                 <td>{{ $i + 1 }}</td>
-                                <td>{{ $row->nama }}</td>
-                                <td>{{ $row->email }}</td>
-                                <td>{{ $row->nama_jurusan ?? '-' }}</td>
+                                <td class="font-weight-bold">{{ $row->nama }}</td>
+                                <td><span class="badge badge-light border px-2 py-1">{{ $row->inisial ?? $row->nama_jurusan ?? '-' }}</span></td>
                                 <td>{{ $row->nomor_angkatan ? 'Angkatan '.$row->nomor_angkatan : '-' }}</td>
-                                <td>{{ $row->no_hp ?? '-' }}</td>
                                 <td>
-                                    <a href="{{ route('admin.alumni.edit', $row->id_profile) }}" class="btn btn-warning btn-sm">Edit</a>
-                                    <form method="POST" action="{{ route('admin.alumni.destroy', $row->id_profile) }}" style="display:inline;" onsubmit="return confirm('Hapus data alumni ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
-                                    </form>
+                                    @if($row->gender === 'L')
+                                        <span class="badge badge-primary px-2 py-1">Laki-laki</span>
+                                    @elseif($row->gender === 'P')
+                                        <span class="badge badge-info px-2 py-1">Perempuan</span>
+                                    @else
+                                        -
+                                    @endif
+                                </td>
+                                <td><i class="fab fa-whatsapp text-success mr-1"></i> {{ $row->no_hp ?? '-' }}</td>
+                                <td><span class="badge badge-warning px-2 py-1">Menunggu ACC</span></td>
+                                <td>
+                                    <div class="btn-group-actions">
+                                        <form method="POST" action="{{ route('admin.alumni.approve', $row->id_profile) }}" style="display:inline;">
+                                            @csrf
+                                            <button type="submit" class="btn btn-success btn-sm shadow-sm" title="Setujui / Aktifkan Akun">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        </form>
+                                        <a href="{{ route('admin.alumni.edit', $row->id_profile) }}" class="btn btn-warning btn-sm shadow-sm" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form method="POST" action="{{ route('admin.alumni.destroy', $row->id_profile) }}" style="display:inline;" onsubmit="return confirm('Hapus data alumni ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-danger btn-sm shadow-sm" title="Hapus">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
-                        @empty
-                            <tr><td colspan="7" class="text-center">Belum ada data alumni</td></tr>
-                        @endforelse
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {{-- Tabel Alumni Aktif --}}
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center">
+            <h5 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-users mr-2"></i> Kelola Data Alumni
+                <span class="badge badge-success ml-1">Aktif</span>
+            </h5>
+            <div class="mt-2 mt-md-0">
+                <a href="{{ route('admin.laporan.export.excel') }}" class="btn btn-success btn-sm mr-1">
+                    <i class="fas fa-file-excel mr-1"></i> Export Excel
+                </a>
+                <a href="{{ route('admin.laporan.export.pdf') }}" target="_blank" class="btn btn-danger btn-sm">
+                    <i class="fas fa-file-pdf mr-1"></i> Export PDF
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-enhanced init-datatable" width="100%">
+                    <thead>
+                        <tr>
+                            <th>NO</th>
+                            <th>NAMA</th>
+                            <th>JURUSAN</th>
+                            <th>ANGKATAN</th>
+                            <th>GENDER</th>
+                            <th>NO HP</th>
+                            <th>AKSI</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($alumni_active as $i => $row)
+                            <tr>
+                                <td>{{ $i + 1 }}</td>
+                                <td class="font-weight-bold">{{ $row->nama }}</td>
+                                <td><span class="badge badge-light border px-2 py-1">{{ $row->inisial ?? $row->nama_jurusan ?? '-' }}</span></td>
+                                <td>{{ $row->nomor_angkatan ? 'Angkatan '.$row->nomor_angkatan : '-' }}</td>
+                                <td>
+                                    @if($row->gender === 'L')
+                                        <span class="badge badge-primary px-2 py-1">Laki-laki</span>
+                                    @elseif($row->gender === 'P')
+                                        <span class="badge badge-info px-2 py-1">Perempuan</span>
+                                    @else
+                                        -
+                                    @endif
+                                </td>
+                                <td><i class="fab fa-whatsapp text-success mr-1"></i> {{ $row->no_hp ?? '-' }}</td>
+                                <td>
+                                    <div class="btn-group-actions">
+                                        <a href="{{ route('admin.alumni.edit', $row->id_profile) }}" class="btn btn-warning btn-sm shadow-sm" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form method="POST" action="{{ route('admin.alumni.deactivate', $row->id_profile) }}" style="display:inline;" onsubmit="return confirm('Nonaktifkan akun alumni ini?')">
+                                            @csrf
+                                            <button type="submit" class="btn btn-secondary btn-sm shadow-sm" title="Nonaktifkan Akun">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </form>
+                                        <form method="POST" action="{{ route('admin.alumni.destroy', $row->id_profile) }}" style="display:inline;" onsubmit="return confirm('Hapus data alumni ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-danger btn-sm shadow-sm" title="Hapus">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
                     </tbody>
                 </table>
             </div>

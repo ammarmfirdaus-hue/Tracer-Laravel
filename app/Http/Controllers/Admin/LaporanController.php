@@ -16,14 +16,18 @@ class LaporanController extends Controller
     {
         $idAngkatan = $request->integer('angkatan') ?: null;
         $idJurusan = $request->integer('jurusan') ?: null;
+        $statusFilter = $request->string('status')->toString() ?: null;
+        $statusDisplay = $request->string('status_display')->toString() ?: null;
 
-        $data = $service->getFilteredData($idAngkatan, $idJurusan);
+        $data = $service->getFilteredData($idAngkatan, $idJurusan, $statusFilter, $statusDisplay);
 
         return view('admin.laporan', array_merge($data, [
             'angkatan_list' => Angkatan::orderBy('nomor_angkatan')->get(),
             'jurusan_list' => Jurusan::orderBy('nama_jurusan')->get(),
             'selected_angkatan' => $idAngkatan,
             'selected_jurusan' => $idJurusan,
+            'selected_status' => $statusFilter,
+            'selected_status_display' => $statusDisplay,
         ]));
     }
 
@@ -49,8 +53,10 @@ class LaporanController extends Controller
     {
         $idAngkatan = $request->integer('angkatan') ?: null;
         $idJurusan = $request->integer('jurusan') ?: null;
+        $statusFilter = $request->string('status')->toString() ?: null;
+        $statusDisplay = $request->string('status_display')->toString() ?: null;
 
-        $data = $service->getFilteredData($idAngkatan, $idJurusan);
+        $data = $service->getFilteredData($idAngkatan, $idJurusan, $statusFilter, $statusDisplay);
 
         $namaAngkatan = 'Semua Angkatan';
         if ($idAngkatan && ($angkatan = Angkatan::find($idAngkatan))) {

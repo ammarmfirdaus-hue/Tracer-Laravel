@@ -2,202 +2,81 @@
 
 @section('content')
 <div class="container-fluid">
-    <div class="row stats-container">
-        <div class="col-lg mb-4 card-stat">
-            <div class="card border-left-primary shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Bekerja</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $jumlah_bekerja }}</div>
-                        </div>
-                        <div class="col-auto"><i class="fas fa-briefcase fa-2x text-gray-500"></i></div>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <h4 class="font-weight-bold text-secondary mb-3">
+        <i class="fas fa-cubes mr-2 text-primary"></i> Dashboard Mahasiswa
+    </h4>
 
-        <div class="col-lg mb-4 card-stat">
-            <div class="card border-left-success shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Kuliah</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $jumlah_kuliah }}</div>
-                        </div>
-                        <div class="col-auto"><i class="fas fa-university fa-2x text-gray-500"></i></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg mb-4 card-stat">
-            <div class="card border-left-info shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Wirausaha</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $jumlah_wirausaha }}</div>
-                        </div>
-                        <div class="col-auto"><i class="fas fa-store fa-2x text-gray-500"></i></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg mb-4 card-stat">
-            <div class="card border-left-warning shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Program Magang</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $jumlah_magang }}</div>
-                        </div>
-                        <div class="col-auto"><i class="fas fa-building fa-2x text-gray-500"></i></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg mb-4 card-stat">
-            <div class="card border-left-danger shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Belum Bekerja/Kuliah</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $jumlah_belum }}</div>
-                        </div>
-                        <div class="col-auto"><i class="fas fa-clock fa-2x text-gray-500"></i></div>
-                    </div>
-                </div>
-            </div>
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <h6 class="font-weight-bold text-dark mb-3">Informasi</h6>
+            <ul class="mb-0 text-muted pl-3">
+                <li class="mb-2">
+                    Halaman Dashboard menampilkan Data Kuesioner Anda saat ini
+                    <span class="badge badge-success px-2 py-1">Aktif</span>
+                </li>
+                <li class="mb-2">
+                    Klik button <span class="badge badge-danger px-2 py-1">Isi Kuesioner</span> untuk menambahkan data terbaru
+                </li>
+                <li>
+                    Klik menu <strong>Profil</strong> untuk melihat informasi profil dan riwayat pengisian kuesioner
+                </li>
+            </ul>
         </div>
     </div>
 
-    <div class="row align-items-stretch">
-        <div class="col-xl-8 col-lg-7 mb-4">
-            <div class="card shadow h-100">
-                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                    <h6 class="m-0 font-weight-bold text-primary">Angkatan</h6>
+    @if(!$hasKuesioner)
+        <div class="card shadow-sm border-left-danger border-0">
+            <div class="card-body d-flex flex-wrap justify-content-between align-items-center py-4">
+                <div>
+                    <h5 class="font-weight-bold text-danger mb-1">Anda belum mengisi kuesioner</h5>
+                    <p class="text-muted mb-0">Silakan isi kuesioner pertama Anda melalui tombol di samping ini.</p>
                 </div>
-                <div class="card-body">
-                    <div class="chart-area" style="position: relative; height: 100%;">
-                        <canvas id="myAreaChart"></canvas>
+                <div class="mt-3 mt-md-0">
+                    <a href="{{ route('alumni.kuesioner') }}" class="btn btn-danger shadow-sm px-4">
+                        <i class="fas fa-edit mr-1"></i> Isi Kuesioner Pertama Anda
+                    </a>
+                </div>
+            </div>
+        </div>
+    @else
+        <div class="card shadow-sm border-left-success border-0">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-check-circle text-success mr-2"></i> Kuesioner Aktif Anda
+                </h6>
+                <div>
+                    <a href="{{ route('alumni.kuesioner.edit', $activeKuesioner->id_kuesioner) }}" class="btn btn-warning btn-sm mr-1">
+                        <i class="fas fa-edit mr-1"></i> Edit Kuesioner
+                    </a>
+                    <a href="{{ route('alumni.profile.detail') }}" class="btn btn-info btn-sm">
+                        <i class="fas fa-user mr-1"></i> Lihat Profil
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-2">
+                        <small class="text-muted d-block">Status Aktivitas</small>
+                        <span class="badge badge-primary px-3 py-1">{{ ucfirst($activeKuesioner->status) }}</span>
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <small class="text-muted d-block">Detail Utama</small>
+                        <strong>
+                            {{ $activeKuesioner->bekerja?->perusahaan?->nama_perusahaan
+                                ?? $activeKuesioner->kuliah?->kampus
+                                ?? $activeKuesioner->wirausaha?->jenis_usaha
+                                ?? $activeKuesioner->magang?->tempatMagang?->nama_tempat
+                                ?? $activeKuesioner->belum?->aktivitas_saat_ini
+                                ?? '-' }}
+                        </strong>
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <small class="text-muted d-block">Kesesuaian Jurusan</small>
+                        <span class="badge badge-info px-2 py-1">{{ $activeKuesioner->kesesuaian_jurusan }}/5</span>
                     </div>
                 </div>
             </div>
         </div>
-
-        <div class="col-xl-4 col-lg-5 mb-4">
-            <div class="card shadow h-100">
-                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                    <h6 class="m-0 font-weight-bold text-primary">Alumni</h6>
-                </div>
-                <div class="card-body d-flex flex-column justify-content-center">
-                    <div class="chart-pie pt-4 pb-2 d-flex justify-content-center align-items-center" style="max-height: 250px;">
-                        <canvas id="myPieChart"></canvas>
-                    </div>
-                    <div class="mt-4 text-center small">
-                        <span class="mr-2"><i class="fas fa-circle text-primary"></i> Bekerja</span>
-                        <span class="mr-2"><i class="fas fa-circle text-success"></i> Kuliah</span>
-                        <span class="mr-2"><i class="fas fa-circle text-info"></i> Wirausaha</span>
-                        <span class="mr-2"><i class="fas fa-circle text-warning"></i> Magang</span>
-                        <span class="mr-2"><i class="fas fa-circle text-danger"></i> Belum bekerja/kuliah</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="row">
-        <div class="col-lg">
-            <div class="card">
-                <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Pemilihan Jurusan</h6>
-                </div>
-                <div class="card-body">
-                    @foreach($jurusan_summary as $row)
-                        <div class="mb-3">
-                            <div class="d-flex justify-content-between">
-                                <div>{{ $row->nama_jurusan }}</div>
-                                <div>{{ $row->jumlah }}</div>
-                            </div>
-                            <div class="progress">
-                                <div class="progress-bar bg-primary" role="progressbar" style="width: {{ min((int)$row->jumlah, 100) }}%"></div>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg">
-            <div class="card mb-4" style="height: 100%;">
-                <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Persentase Gender Alumni</h6>
-                </div>
-                <div class="card-body">
-                    <canvas id="genderChart"></canvas>
-                </div>
-            </div>
-        </div>
-    </div>
+    @endif
 </div>
 @endsection
-
-@push('scripts')
-<script>
-    const pieData = [
-        {{ $jumlah_bekerja }},
-        {{ $jumlah_kuliah }},
-        {{ $jumlah_wirausaha }},
-        {{ $jumlah_magang }},
-        {{ $jumlah_belum }}
-    ];
-</script>
-<script src="{{ asset('assets/js/demo/chart-pie-demo.js') }}"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const areaEl = document.getElementById('myAreaChart');
-        if (areaEl) {
-            new Chart(areaEl.getContext('2d'), {
-                type: 'line',
-                data: {
-                    labels: @json($angkatan_chart->pluck('tahun_masuk')),
-                    datasets: [{
-                        label: 'Jumlah Alumni',
-                        data: @json($angkatan_chart->pluck('jumlah')->map(fn($v) => (int)$v)),
-                        borderColor: 'rgba(78, 115, 223, 1)',
-                        backgroundColor: 'rgba(78, 115, 223, 0.05)',
-                        fill: true,
-                        tension: 0.3
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        x: { title: { display: true, text: 'Angkatan' } },
-                        y: { title: { display: true, text: 'Jumlah Alumni' }, beginAtZero: true }
-                    }
-                }
-            });
-        }
-
-        const genderEl = document.getElementById('genderChart');
-        if (genderEl) {
-            new Chart(genderEl, {
-                type: 'pie',
-                data: {
-                    labels: @json($gender_labels),
-                    datasets: [{
-                        data: @json($gender_data),
-                        backgroundColor: ['#36A2EB', '#ff0000ff'],
-                        hoverOffset: 6
-                    }]
-                }
-            });
-        }
-    });
-</script>
-@endpush

@@ -99,7 +99,7 @@ class AuthTest extends TestCase
         $this->assertDatabaseHas('tb_login', [
             'email' => 'budi@example.com',
             'role' => 'alumni',
-            'status' => 1,
+            'status' => 0,
         ]);
         $this->assertDatabaseHas('tb_profile', [
             'nisn' => '0071234567',

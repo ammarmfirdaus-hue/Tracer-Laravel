@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Angkatan;
 use App\Models\Jurusan;
 use App\Models\Kuesioner;
+use App\Models\KuesionerKuliah;
 use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
@@ -59,11 +60,29 @@ class AdminMonitoringReportTest extends TestCase
             'feedback' => 'Bagus',
             'kesesuaian_jurusan' => 4,
         ]);
+
+        KuesionerKuliah::create([
+            'id_kuesioner' => $this->kuesioner->id_kuesioner,
+            'kampus' => 'Politeknik Mitra Industri',
+            'alamat_kampus' => 'Cikarang',
+            'fakultas' => 'Teknik',
+            'prodi' => 'TRPL',
+            'ipk' => 3.70,
+        ]);
     }
 
     public function test_admin_can_manage_alumni_and_kuesioner(): void
     {
         $this->actingAs($this->admin)->get('/admin_alumni')->assertStatus(200)->assertSee('Alumni Monitoring');
+
+        $this->actingAs($this->admin)->post('/admin_alumni/deactivate/'.$this->alumniProfile->id_profile)
+            ->assertRedirect(route('admin.alumni.index'));
+        $this->assertDatabaseHas('tb_login', ['id_login' => $this->alumniProfile->id_login, 'status' => 0]);
+
+        $this->actingAs($this->admin)->post('/admin_alumni/approve/'.$this->alumniProfile->id_profile)
+            ->assertRedirect(route('admin.alumni.index'));
+        $this->assertDatabaseHas('tb_login', ['id_login' => $this->alumniProfile->id_login, 'status' => 1]);
+
         $this->actingAs($this->admin)->get('/admin_kuesioner/detail/'.$this->alumniProfile->id_profile)->assertStatus(200)->assertSee('Kuliah');
 
         $this->actingAs($this->admin)->post('/admin_kuesioner/update/'.$this->kuesioner->id_kuesioner, [

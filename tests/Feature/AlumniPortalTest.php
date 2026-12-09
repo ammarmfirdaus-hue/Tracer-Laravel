@@ -57,7 +57,10 @@ class AlumniPortalTest extends TestCase
 
     public function test_alumni_can_view_dashboard_and_profile(): void
     {
-        $this->actingAs($this->alumni)->get('/alumni')->assertStatus(200)->assertSee('Bekerja');
+        $this->actingAs($this->alumni)->get('/alumni')
+            ->assertStatus(200)
+            ->assertSee('Dashboard Mahasiswa')
+            ->assertSee('Anda belum mengisi kuesioner');
         $this->actingAs($this->alumni)->get('/profile/detail')->assertStatus(200)->assertSee('Alumni Satu');
     }
 

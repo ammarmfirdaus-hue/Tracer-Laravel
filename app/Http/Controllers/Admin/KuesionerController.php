@@ -14,7 +14,14 @@ class KuesionerController extends Controller
     public function index(): View
     {
         $alumni = Profile::query()
-            ->select('tb_profile.*', 'tb_login.nama', 'tb_jurusan.nama_jurusan', 'tb_angkatan.nomor_angkatan')
+            ->select(
+                'tb_profile.*',
+                'tb_login.nama',
+                'tb_jurusan.inisial',
+                'tb_jurusan.nama_jurusan',
+                'tb_angkatan.nomor_angkatan',
+                \Illuminate\Support\Facades\DB::raw('(SELECT k.status FROM tb_kuesioner k WHERE k.id_profile = tb_profile.id_profile ORDER BY k.id_kuesioner DESC LIMIT 1) as aktivitas')
+            )
             ->join('tb_login', 'tb_login.id_login', '=', 'tb_profile.id_login')
             ->leftJoin('tb_jurusan', 'tb_jurusan.id_jurusan', '=', 'tb_profile.id_jurusan')
             ->leftJoin('tb_angkatan', 'tb_angkatan.id_angkatan', '=', 'tb_profile.id_angkatan')

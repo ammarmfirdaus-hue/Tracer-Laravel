@@ -58,17 +58,17 @@
             </a>
 
             @php $role = auth()->user()?->role; @endphp
-            <small class="btn {{ in_array($role, ['admin', 'kepsek'], true) ? 'btn-warning' : 'btn-info' }} font-weight-bold text-center text-white">
+            <small class="btn {{ in_array($role, ['admin', 'kepsek'], true) ? 'btn-danger' : 'btn-secondary' }} font-weight-bold text-center text-white rounded-0">
                 {{ $role === 'admin' ? 'Admin' : ($role === 'kepsek' ? 'Kepala Sekolah' : 'Alumni') }}
             </small>
 
             <hr class="sidebar-divider my-0">
 
             @if($role === 'alumni')
-                <li class="nav-item {{ request()->routeIs('alumni.kuesioner*') ? 'active' : '' }}">
-                    <a class="nav-link btn btn-warning ml-2 mt-2" style="max-width: 90%;" href="{{ route('alumni.kuesioner') }}">
-                        <i class="fas fa-fw fa-edit"></i>
-                        <span>Isi Kuesioner</span>
+                <li class="nav-item {{ request()->routeIs('alumni.kuesioner*') ? 'active' : '' }} px-2 my-2">
+                    <a class="nav-link btn btn-danger text-white font-weight-bold shadow-sm rounded" href="{{ route('alumni.kuesioner') }}">
+                        <i class="fas fa-fw fa-edit text-white"></i>
+                        <span>ISI KUESIONER</span>
                     </a>
                 </li>
                 <li class="nav-item {{ request()->routeIs('alumni.dashboard') ? 'active' : '' }}">
@@ -214,9 +214,34 @@
     <script src="{{ asset('assets/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('assets/js/sb-admin-2.min.js') }}"></script>
     <script src="{{ asset('assets/vendor/jquery-easing/jquery.easing.min.js') }}"></script>
+    <script src="{{ asset('assets/vendor/datatables/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('assets/vendor/datatables/dataTables.bootstrap4.min.js') }}"></script>
     <script src="{{ asset('assets/vendor/chart.js/Chart.min.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            if ($.fn.DataTable) {
+                $('.init-datatable').DataTable({
+                    language: {
+                        lengthMenu: "Tampilkan _MENU_ data",
+                        zeroRecords: "Data tidak ditemukan",
+                        info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
+                        infoEmpty: "Menampilkan 0 sampai 0 dari 0 data",
+                        infoFiltered: "(disaring dari _MAX_ total data)",
+                        search: "Cari:",
+                        paginate: {
+                            first: "Pertama",
+                            last: "Terakhir",
+                            next: "Berikutnya",
+                            previous: "Sebelumnya"
+                        }
+                    }
+                });
+            }
+        });
+    </script>
 
     @if(session('success') || session('kuesioner_sukses'))
         <script>
