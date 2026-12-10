@@ -159,6 +159,23 @@
         .sidebar-modern #sidebarToggle::after {
             color: #224abe !important;
         }
+        /* Pastikan sticky header bekerja meski SB Admin 2 memakai overflow-x: hidden */
+        body, #wrapper, #wrapper #content-wrapper {
+            overflow-x: clip !important;
+        }
+        .topbar.sticky-top {
+            position: sticky !important;
+            top: 0;
+            z-index: 1020;
+        }
+        @media (min-width: 768px) {
+            .sidebar-modern {
+                position: sticky;
+                top: 0;
+                height: 100vh;
+                overflow-y: auto;
+            }
+        }
     </style>
     @stack('styles')
 </head>
