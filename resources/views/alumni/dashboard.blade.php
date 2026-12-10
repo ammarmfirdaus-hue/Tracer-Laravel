@@ -3,7 +3,7 @@
 @section('content')
 <div class="container-fluid">
     <h4 class="font-weight-bold text-secondary mb-3">
-        <i class="fas fa-cubes mr-2 text-primary"></i> Dashboard Mahasiswa
+        <i class="fas fa-cubes mr-2 text-primary"></i> Dashboard Alumni
     </h4>
 
     <div class="card shadow-sm border-0 mb-4">
@@ -15,7 +15,7 @@
                     <span class="badge badge-success px-2 py-1">Aktif</span>
                 </li>
                 <li class="mb-2">
-                    Klik button <span class="badge badge-danger px-2 py-1">Isi Kuesioner</span> untuk menambahkan data terbaru
+                    Klik menu <span class="badge badge-primary px-2 py-1" style="background: linear-gradient(180deg, #4e73df 0%, #224abe 100%);">Isi Kuesioner</span> untuk menambahkan data terbaru
                 </li>
                 <li>
                     Klik menu <strong>Profil</strong> untuk melihat informasi profil dan riwayat pengisian kuesioner
@@ -25,14 +25,14 @@
     </div>
 
     @if(!$hasKuesioner)
-        <div class="card shadow-sm border-left-danger border-0">
+        <div class="card shadow-sm border-left-primary border-0">
             <div class="card-body d-flex flex-wrap justify-content-between align-items-center py-4">
                 <div>
-                    <h5 class="font-weight-bold text-danger mb-1">Anda belum mengisi kuesioner</h5>
+                    <h5 class="font-weight-bold text-primary mb-1">Anda belum mengisi kuesioner</h5>
                     <p class="text-muted mb-0">Silakan isi kuesioner pertama Anda melalui tombol di samping ini.</p>
                 </div>
                 <div class="mt-3 mt-md-0">
-                    <a href="{{ route('alumni.kuesioner') }}" class="btn btn-danger shadow-sm px-4">
+                    <a href="{{ route('alumni.kuesioner') }}" class="btn btn-primary shadow-sm px-4" style="background: linear-gradient(180deg, #4e73df 0%, #224abe 100%); border: none;">
                         <i class="fas fa-edit mr-1"></i> Isi Kuesioner Pertama Anda
                     </a>
                 </div>
