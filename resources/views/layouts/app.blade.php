@@ -51,8 +51,11 @@
         .sidebar-modern .sidebar-brand {
             color: #1f2937 !important;
         }
+        .sidebar-modern .sidebar-brand-text {
+            line-height: 1.15;
+        }
         .sidebar-modern .sidebar-brand-icon i {
-            color: #0b2c6f;
+            color: #224abe;
         }
         .sidebar-modern .sidebar-divider {
             border-top: 1px solid #e3e6f0;
@@ -73,16 +76,16 @@
         }
         .sidebar-modern .nav-item:not(.active) .nav-link:hover {
             background-color: #eef2ff !important;
-            color: #0b2c6f !important;
+            color: #224abe !important;
         }
         .sidebar-modern .nav-item:not(.active) .nav-link:hover i {
-            color: #0b2c6f !important;
+            color: #224abe !important;
         }
         .sidebar-modern .nav-item.active > .nav-link {
-            background-color: #0b2c6f !important;
+            background: linear-gradient(180deg, #4e73df 0%, #224abe 100%) !important;
             color: #ffffff !important;
             font-weight: 700;
-            box-shadow: 0 2px 6px rgba(11, 44, 111, 0.25);
+            box-shadow: 0 2px 6px rgba(34, 74, 190, 0.28);
         }
         .sidebar-modern .nav-item.active > .nav-link i {
             color: #ffffff !important;
@@ -92,17 +95,10 @@
         }
         .sidebar-modern #sidebarToggle {
             background-color: #eef2ff !important;
-            color: #0b2c6f !important;
+            color: #224abe !important;
         }
         .sidebar-modern #sidebarToggle::after {
-            color: #0b2c6f !important;
-        }
-        #content {
-            animation: tracerFadeIn 0.18s ease-out;
-        }
-        @keyframes tracerFadeIn {
-            from { opacity: 0.85; transform: translateY(2px); }
-            to { opacity: 1; transform: translateY(0); }
+            color: #224abe !important;
         }
     </style>
     @stack('styles')
@@ -115,7 +111,7 @@
                 <div class="sidebar-brand-icon rotate-n-15">
                     <i class="fas fa-graduation-cap"></i>
                 </div>
-                <div class="sidebar-brand-text mx-3">Tracer Study</div>
+                <div class="sidebar-brand-text mx-3">Tracer<br>Study</div>
             </a>
 
             @php
@@ -124,9 +120,8 @@
                     ? \App\Models\Kuesioner::whereHas('profile', fn ($q) => $q->where('id_login', auth()->id()))->exists()
                     : false;
             @endphp
-            <div class="text-center text-white font-weight-bold mb-2" style="background-color: #e74a3b; padding: 0.45rem 0.75rem; font-size: 0.85rem; opacity: 1;">
-                {{ $role === 'admin' ? 'Admin' : ($role === 'kepsek' ? 'Kepala Sekolah' : 'Alumni') }}
-            </div>
+
+            <hr class="sidebar-divider mt-0 mb-2">
 
             @if($role === 'alumni')
                 <li class="nav-item {{ request()->routeIs('alumni.dashboard') ? 'active' : '' }}">
