@@ -78,5 +78,72 @@
             </div>
         </div>
     @endif
+
+    {{-- Panduan 3 Langkah Mudah --}}
+    <div class="mt-4">
+        <h6 class="font-weight-bold text-secondary mb-3">
+            <i class="fas fa-route mr-2 text-primary"></i> 3 Langkah Mudah Mengisi Tracer Study
+        </h6>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge badge-primary rounded-circle p-2 mr-2" style="background: linear-gradient(180deg, #4e73df 0%, #224abe 100%);">
+                                <i class="fas fa-user-check"></i>
+                            </span>
+                            <h6 class="font-weight-bold text-dark mb-0">1. Lengkapi Data Diri</h6>
+                        </div>
+                        <p class="small text-muted mb-0">Verifikasi jurusan, angkatan, NISN, dan nomor HP aktif Anda.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge badge-success rounded-circle p-2 mr-2">
+                                <i class="fas fa-briefcase"></i>
+                            </span>
+                            <h6 class="font-weight-bold text-dark mb-0">2. Pilih Status Saat Ini</h6>
+                        </div>
+                        <p class="small text-muted mb-0">Pilih jalur Bekerja, Kuliah, Wirausaha, Magang LN, atau Belum ada kegiatan.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge badge-info rounded-circle p-2 mr-2">
+                                <i class="fas fa-comment-dots"></i>
+                            </span>
+                            <h6 class="font-weight-bold text-dark mb-0">3. Evaluasi &amp; Masukan</h6>
+                        </div>
+                        <p class="small text-muted mb-0">Bagikan masukan kurikulum &amp; kesesuaian jurusan hanya dalam ± 2 menit.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Partisipasi Alumni --}}
+    <div class="card shadow-sm border-0 mt-1" style="background: #f4f7ff;">
+        <div class="card-body d-flex flex-wrap align-items-center justify-content-between py-3">
+            <div class="d-flex align-items-center">
+                <span class="badge badge-primary p-2 mr-3" style="background: linear-gradient(180deg, #4e73df 0%, #224abe 100%);">
+                    <i class="fas fa-users fa-lg"></i>
+                </span>
+                <div>
+                    <div class="font-weight-bold text-dark">Partisipasi Alumni SMK Mitra Industri MM2100</div>
+                    <small class="text-muted">Kontribusi Anda membantu sekolah menyusun kurikulum yang lebih relevan dengan dunia industri.</small>
+                </div>
+            </div>
+            <div class="mt-2 mt-md-0 text-right">
+                <span class="h4 font-weight-bold text-primary mb-0">{{ $totalPartisipan ?? 0 }}</span>
+                <small class="text-muted d-block">Alumni telah berpartisipasi</small>
+            </div>
+        </div>
+    </div>
 </div>
 @endsection

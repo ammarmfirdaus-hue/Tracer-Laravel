@@ -32,6 +32,7 @@ class DashboardController extends Controller
             'kuesioners' => $kuesioners,
             'activeKuesioner' => $activeKuesioner,
             'hasKuesioner' => $kuesioners->isNotEmpty(),
+            'totalPartisipan' => Kuesioner::distinct('id_profile')->count('id_profile'),
         ]);
     }
 }
