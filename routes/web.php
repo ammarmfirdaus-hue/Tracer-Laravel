@@ -13,6 +13,7 @@ use App\Http\Controllers\Alumni\KuesionerController as AlumniKuesionerController
 use App\Http\Controllers\Alumni\ProfileController as AlumniProfileController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\PasswordResetController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:public-web')->group(function () {
@@ -20,12 +21,16 @@ Route::middleware('throttle:public-web')->group(function () {
     Route::get('/auth/login', [AuthController::class, 'showLogin'])->name('login');
     Route::get('/auth/admin', [AuthController::class, 'showAdminLogin'])->name('admin.login');
     Route::get('/auth/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::get('/auth/forgot-password', [PasswordResetController::class, 'showForgotForm'])->name('password.request');
+    Route::get('/auth/reset-password', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
 });
 
 Route::middleware('throttle:auth-strict')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login'])->name('login.submit');
     Route::post('/auth/admin', [AuthController::class, 'adminLogin'])->name('admin.login.submit');
     Route::post('/auth/register', [AuthController::class, 'register'])->name('register.submit');
+    Route::post('/auth/forgot-password', [PasswordResetController::class, 'sendOtp'])->name('password.email');
+    Route::post('/auth/reset-password', [PasswordResetController::class, 'resetPassword'])->name('password.update');
     Route::post('/auth/logout', [AuthController::class, 'logout'])->name('logout');
 });
 
@@ -34,6 +39,7 @@ Route::middleware(['auth', 'role:alumni', 'throttle:alumni-actions'])->group(fun
     Route::get('/profile/detail', [AlumniProfileController::class, 'detail'])->name('alumni.profile.detail');
     Route::get('/profile/edit', [AlumniProfileController::class, 'edit'])->name('alumni.profile.edit');
     Route::post('/profile/update', [AlumniProfileController::class, 'update'])->name('alumni.profile.update');
+    Route::post('/profile/password', [AlumniProfileController::class, 'updatePassword'])->name('alumni.profile.password');
 
     Route::get('/kuesioner', [AlumniKuesionerController::class, 'index'])->name('alumni.kuesioner');
     Route::post('/kuesioner/simpan', [AlumniKuesionerController::class, 'store'])->name('alumni.kuesioner.store');
@@ -81,6 +87,7 @@ Route::middleware(['auth', 'role:admin,kepsek', 'throttle:admin-crud'])->group(f
     Route::get('/admin_alumni', [AdminAlumniController::class, 'index'])->name('admin.alumni.index');
     Route::post('/admin_alumni/approve/{id_profile}', [AdminAlumniController::class, 'approve'])->name('admin.alumni.approve');
     Route::post('/admin_alumni/deactivate/{id_profile}', [AdminAlumniController::class, 'deactivate'])->name('admin.alumni.deactivate');
+    Route::post('/admin_alumni/reset-password/{id_profile}', [AdminAlumniController::class, 'resetPassword'])->name('admin.alumni.reset-password');
     Route::get('/admin_alumni/edit/{id_profile}', [AdminAlumniController::class, 'edit'])->name('admin.alumni.edit');
     Route::post('/admin_alumni/update/{id_profile}', [AdminAlumniController::class, 'update'])->name('admin.alumni.update');
     Route::delete('/admin_alumni/delete/{id_profile}', [AdminAlumniController::class, 'destroy'])->name('admin.alumni.destroy');

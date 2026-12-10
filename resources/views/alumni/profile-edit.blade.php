@@ -122,6 +122,42 @@
                     </form>
                 </div>
             </div>
+
+            {{-- Ubah Password --}}
+            <div class="card shadow-sm border-0 mt-4">
+                <div class="card-header bg-white py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-key mr-2"></i> Ubah Password
+                    </h6>
+                </div>
+                <div class="card-body p-4">
+                    @if($errors->has('current_password') || $errors->has('password'))
+                        <div class="alert alert-danger">
+                            {{ $errors->first() }}
+                        </div>
+                    @endif
+                    <form method="POST" action="{{ route('alumni.profile.password') }}">
+                        @csrf
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold text-dark">Password Lama</label>
+                            <input type="password" name="current_password" class="form-control bg-light" required>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="font-weight-bold text-dark">Password Baru</label>
+                                <input type="password" name="password" class="form-control bg-light" placeholder="Minimal 6 karakter" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="font-weight-bold text-dark">Konfirmasi Password Baru</label>
+                                <input type="password" name="password_confirmation" class="form-control bg-light" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-warning px-4 shadow-sm">
+                            <i class="fas fa-key mr-1"></i> Perbarui Password
+                        </button>
+                    </form>
+                </div>
+            </div>
         </div>
     </div>
 </div>

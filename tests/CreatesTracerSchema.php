@@ -9,6 +9,7 @@ trait CreatesTracerSchema
 {
     protected function setUpTracerSchema(): void
     {
+        Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('tb_kuesioner_wirausaha');
         Schema::dropIfExists('tb_kuesioner_magang');
         Schema::dropIfExists('tb_kuesioner_kuliah');
@@ -134,6 +135,11 @@ trait CreatesTracerSchema
             $table->string('lapangan_kerja', 10)->nullable();
             $table->string('motivasi', 100)->nullable();
             $table->timestamp('created_at')->useCurrent();
+        });
+        Schema::create('password_reset_tokens', function (Blueprint $table) {
+            $table->string('email')->primary();
+            $table->string('token');
+            $table->timestamp('created_at')->nullable();
         });
     }
 }

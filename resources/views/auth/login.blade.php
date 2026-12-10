@@ -51,7 +51,10 @@
         <input name="password" type="password" class="form-control" id="loginPassword" placeholder="Masukkan password" required />
       </div>
       <button type="submit" class="btn btn-primary w-100">Sign In</button>
-      <div class="form-toggle"><a href="{{ route('register') }}">Belum punya akun?</a></div>
+      <div class="d-flex justify-content-between mt-3">
+        <a href="{{ route('register') }}" class="small">Belum punya akun?</a>
+        <a href="{{ route('password.request') }}" class="small">Lupa Password?</a>
+      </div>
     </form>
 
     <div style="display: flex; justify-content: space-between; gap: 10px; margin-top: 15px;">

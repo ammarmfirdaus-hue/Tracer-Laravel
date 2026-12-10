@@ -62,6 +62,12 @@
                                         <a href="{{ route('admin.alumni.edit', $row->id_profile) }}" class="btn btn-warning btn-sm shadow-sm" title="Edit">
                                             <i class="fas fa-edit"></i>
                                         </a>
+                                        <form method="POST" action="{{ route('admin.alumni.reset-password', $row->id_profile) }}" style="display:inline;" onsubmit="return confirm('Reset password alumni ini ke password acak sementara?')">
+                                            @csrf
+                                            <button type="submit" class="btn btn-info btn-sm shadow-sm" title="Reset Password">
+                                                <i class="fas fa-key"></i>
+                                            </button>
+                                        </form>
                                         <form method="POST" action="{{ route('admin.alumni.destroy', $row->id_profile) }}" style="display:inline;" onsubmit="return confirm('Hapus data alumni ini?')">
                                             @csrf
                                             @method('DELETE')
@@ -131,6 +137,12 @@
                                         <a href="{{ route('admin.alumni.edit', $row->id_profile) }}" class="btn btn-warning btn-sm shadow-sm" title="Edit">
                                             <i class="fas fa-edit"></i>
                                         </a>
+                                        <form method="POST" action="{{ route('admin.alumni.reset-password', $row->id_profile) }}" style="display:inline;" onsubmit="return confirm('Reset password alumni ini ke password acak sementara?')">
+                                            @csrf
+                                            <button type="submit" class="btn btn-info btn-sm shadow-sm" title="Reset Password">
+                                                <i class="fas fa-key"></i>
+                                            </button>
+                                        </form>
                                         <form method="POST" action="{{ route('admin.alumni.deactivate', $row->id_profile) }}" style="display:inline;" onsubmit="return confirm('Nonaktifkan akun alumni ini?')">
                                             @csrf
                                             <button type="submit" class="btn btn-secondary btn-sm shadow-sm" title="Nonaktifkan Akun">

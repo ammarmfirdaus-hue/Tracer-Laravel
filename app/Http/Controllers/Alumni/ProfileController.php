@@ -12,8 +12,10 @@ use App\Models\KuesionerMagang;
 use App\Models\KuesionerWirausaha;
 use App\Models\Profile;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -170,5 +172,26 @@ class ProfileController extends Controller
         });
 
         return redirect()->route('alumni.profile.detail')->with('success', 'Profil berhasil diperbarui');
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $user = Auth::user();
+
+        $validated = $request->validate([
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:6', 'confirmed'],
+        ], [
+            'password.min' => 'Password baru minimal 6 karakter.',
+            'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+        ]);
+
+        if (! Hash::check($validated['current_password'], $user->password)) {
+            return back()->with('error', 'Password lama tidak sesuai.');
+        }
+
+        $user->update(['password' => $validated['password']]);
+
+        return redirect()->route('alumni.profile.detail')->with('success', 'Password berhasil diperbarui.');
     }
 }

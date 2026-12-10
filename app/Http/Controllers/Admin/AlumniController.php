@@ -9,6 +9,8 @@ use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class AlumniController extends Controller
@@ -52,6 +54,21 @@ class AlumniController extends Controller
         User::where('id_login', $profile->id_login)->update(['status' => false]);
 
         return redirect()->route('admin.alumni.index')->with('success', 'Akun alumni berhasil dinonaktifkan.');
+    }
+
+    public function resetPassword(int $id_profile): RedirectResponse
+    {
+        $profile = Profile::with('login')->findOrFail($id_profile);
+        $tempPassword = Str::random(8);
+
+        User::where('id_login', $profile->id_login)->update([
+            'password' => Hash::make($tempPassword),
+        ]);
+
+        $nama = $profile->login?->nama ?? 'Alumni';
+
+        return redirect()->route('admin.alumni.index')
+            ->with('success', "Password {$nama} berhasil direset menjadi: {$tempPassword}");
     }
 
     public function edit(int $id_profile): View
