@@ -43,10 +43,59 @@
             border-radius: 0.25rem;
             background-color: #fff;
         }
-        .sidebar .nav-item.active > .nav-link:not(.btn) {
-            background: rgba(255, 255, 255, 0.16);
-            border-left: 4px solid #ffffff;
+        /* Sidebar Putih Modern (Referensi Tailwindadmin + Biru SMK Mitra Industri) */
+        .sidebar-modern {
+            background-color: #ffffff !important;
+            border-right: 1px solid #e3e6f0;
+        }
+        .sidebar-modern .sidebar-brand {
+            color: #1f2937 !important;
+        }
+        .sidebar-modern .sidebar-brand-icon i {
+            color: #0b2c6f;
+        }
+        .sidebar-modern .sidebar-divider {
+            border-top: 1px solid #e3e6f0;
+        }
+        .sidebar-modern .nav-item .nav-link {
+            color: #1f2937 !important;
+            width: auto !important;
+            margin: 0.2rem 0.75rem;
+            padding: 0.65rem 1rem !important;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .sidebar-modern .nav-item .nav-link i {
+            color: #4b5563 !important;
+            transition: color 0.15s ease;
+        }
+        .sidebar-modern .nav-item:not(.active) .nav-link:hover {
+            background-color: #eef2ff !important;
+            color: #0b2c6f !important;
+        }
+        .sidebar-modern .nav-item:not(.active) .nav-link:hover i {
+            color: #0b2c6f !important;
+        }
+        .sidebar-modern .nav-item.active > .nav-link {
+            background-color: #0b2c6f !important;
+            color: #ffffff !important;
             font-weight: 700;
+            box-shadow: 0 2px 6px rgba(11, 44, 111, 0.25);
+        }
+        .sidebar-modern .nav-item.active > .nav-link i {
+            color: #ffffff !important;
+        }
+        .sidebar-modern .nav-item.active > .nav-link .kuesioner-alert-icon {
+            color: #ffdf6b !important;
+        }
+        .sidebar-modern #sidebarToggle {
+            background-color: #eef2ff !important;
+            color: #0b2c6f !important;
+        }
+        .sidebar-modern #sidebarToggle::after {
+            color: #0b2c6f !important;
         }
         #content {
             animation: tracerFadeIn 0.18s ease-out;
@@ -61,7 +110,7 @@
 <body id="page-top">
     <div id="wrapper">
         <!-- Sidebar -->
-        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+        <ul class="navbar-nav sidebar sidebar-light sidebar-modern accordion" id="accordionSidebar">
             <a class="sidebar-brand d-flex align-items-center justify-content-center" href="{{ route('landing') }}">
                 <div class="sidebar-brand-icon rotate-n-15">
                     <i class="fas fa-graduation-cap"></i>
@@ -69,20 +118,17 @@
                 <div class="sidebar-brand-text mx-3">Tracer Study</div>
             </a>
 
-            @php $role = auth()->user()?->role; @endphp
-            <div class="text-center text-white font-weight-bold" style="background-color: #e74a3b; padding: 0.45rem 0.75rem; font-size: 0.85rem; opacity: 1;">
+            @php
+                $role = auth()->user()?->role;
+                $alumniHasKuesioner = $role === 'alumni'
+                    ? \App\Models\Kuesioner::whereHas('profile', fn ($q) => $q->where('id_login', auth()->id()))->exists()
+                    : false;
+            @endphp
+            <div class="text-center text-white font-weight-bold mb-2" style="background-color: #e74a3b; padding: 0.45rem 0.75rem; font-size: 0.85rem; opacity: 1;">
                 {{ $role === 'admin' ? 'Admin' : ($role === 'kepsek' ? 'Kepala Sekolah' : 'Alumni') }}
             </div>
 
-            <hr class="sidebar-divider my-0">
-
             @if($role === 'alumni')
-                <li class="nav-item {{ request()->routeIs('alumni.kuesioner*') ? 'active' : '' }}">
-                    <a class="nav-link btn btn-danger text-white font-weight-bold shadow-sm rounded mx-2 my-2" style="width: auto; padding: 0.65rem 1rem;" href="{{ route('alumni.kuesioner') }}">
-                        <i class="fas fa-fw fa-edit text-white"></i>
-                        <span>ISI KUESIONER</span>
-                    </a>
-                </li>
                 <li class="nav-item {{ request()->routeIs('alumni.dashboard') ? 'active' : '' }}">
                     <a class="nav-link" href="{{ route('alumni.dashboard') }}">
                         <i class="fas fa-fw fa-home"></i>
@@ -95,6 +141,15 @@
                         <span>Profil</span>
                     </a>
                 </li>
+                @if(! $alumniHasKuesioner)
+                    <li class="nav-item {{ request()->routeIs('alumni.kuesioner*') ? 'active' : '' }}">
+                        <a class="nav-link" href="{{ route('alumni.kuesioner') }}">
+                            <i class="fas fa-fw fa-edit"></i>
+                            <span>Isi Kuesioner</span>
+                            <i class="fas fa-exclamation-circle text-danger ml-auto kuesioner-alert-icon" style="color: #e74a3b !important;" title="Belum mengisi kuesioner"></i>
+                        </a>
+                    </li>
+                @endif
             @elseif(in_array($role, ['admin', 'kepsek'], true))
                 <li class="nav-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                     <a class="nav-link" href="{{ route('admin.dashboard') }}">
