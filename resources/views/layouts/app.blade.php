@@ -68,7 +68,66 @@
             border-radius: 0.5rem;
             display: flex;
             align-items: center;
+            position: relative;
             transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .sidebar-modern .nav-item .nav-link i:first-child {
+            width: 1.25rem;
+            text-align: center;
+            margin-right: 0.5rem;
+        }
+        /* Tampilan rapi saat sidebar di-collapse (desktop toggled / mobile default) */
+        @media (min-width: 768px) {
+            .sidebar-modern.toggled .nav-item .nav-link {
+                flex-direction: column;
+                justify-content: center;
+                text-align: center;
+                margin: 0.25rem 0.45rem;
+                padding: 0.6rem 0.25rem !important;
+            }
+            .sidebar-modern.toggled .nav-item .nav-link i:first-child {
+                margin-right: 0;
+                margin-bottom: 0.25rem;
+                font-size: 1rem;
+            }
+            .sidebar-modern.toggled .nav-item .nav-link span {
+                font-size: 0.68rem;
+                line-height: 1.15;
+                display: block;
+            }
+            .sidebar-modern.toggled .nav-item .nav-link .kuesioner-alert-icon {
+                position: absolute;
+                top: 6px;
+                right: 6px;
+                margin-left: 0 !important;
+                font-size: 0.7rem;
+            }
+        }
+        @media (max-width: 767.98px) {
+            .sidebar-modern:not(.toggled) .nav-item .nav-link {
+                flex-direction: column;
+                justify-content: center;
+                text-align: center;
+                margin: 0.25rem 0.45rem;
+                padding: 0.6rem 0.25rem !important;
+            }
+            .sidebar-modern:not(.toggled) .nav-item .nav-link i:first-child {
+                margin-right: 0;
+                margin-bottom: 0.25rem;
+                font-size: 1rem;
+            }
+            .sidebar-modern:not(.toggled) .nav-item .nav-link span {
+                font-size: 0.68rem;
+                line-height: 1.15;
+                display: block;
+            }
+            .sidebar-modern:not(.toggled) .nav-item .nav-link .kuesioner-alert-icon {
+                position: absolute;
+                top: 6px;
+                right: 6px;
+                margin-left: 0 !important;
+                font-size: 0.7rem;
+            }
         }
         .sidebar-modern .nav-item .nav-link i {
             color: #4b5563 !important;
