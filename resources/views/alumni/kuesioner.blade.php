@@ -317,8 +317,13 @@
                                         </select>
                                     </div>
                                     <div class="col-md-4 mb-3">
-                                        <label class="font-weight-bold">Pendapatan (Rp)</label>
-                                        <input type="text" class="form-control" name="pendapatan" value="{{ old('pendapatan') }}" placeholder="Contoh: 4.500.000" />
+                                        <label class="font-weight-bold">Pendapatan</label>
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text font-weight-bold bg-light">Rp</span>
+                                            </div>
+                                            <input type="text" class="form-control" id="pendapatan_input" name="pendapatan" value="{{ old('pendapatan') }}" placeholder="Contoh: 4.500.000" inputmode="numeric" />
+                                        </div>
                                     </div>
                                     <div class="col-md-2 mb-3">
                                         <label class="font-weight-bold">Tahun Mulai</label>
@@ -588,7 +593,7 @@
         if (step === 1) {
             const req1 = ['gender_diri', 'id_jurusan_diri', 'id_angkatan_kuesioner', 'nisn_diri', 'no_hp_diri'];
             for (const id of req1) {
-                if (!document.getElementById(id)?.value) {
+                if (!(document.getElementById(id)?.value || '').trim()) {
                     Swal.fire({ icon: 'warning', title: 'Lengkapi Data Diri', text: 'Mohon isi semua field bertanda * pada Data Diri.' });
                     return;
                 }
@@ -601,6 +606,32 @@
                 return;
             }
             toggleStatusSection(selected.value);
+        }
+        if (step === 3) {
+            const selected = document.querySelector('input[name="status"]:checked')?.value;
+            const valOf = (selector) => (document.querySelector(selector)?.value || '').trim();
+            let missing = false;
+
+            if (selected === 'bekerja') {
+                missing = !valOf('select[name="id_perusahaan"]') || !valOf('input[name="jabatan"]') || !valOf('select[name="status_pekerjaan"]');
+            } else if (selected === 'kuliah') {
+                missing = !valOf('input[name="kampus"]') || !valOf('input[name="alamat_kampus"]') || !valOf('input[name="prodi"]');
+            } else if (selected === 'wirausaha') {
+                missing = !valOf('input[name="jenis_usaha"]') || !valOf('input[name="lokasi_usaha"]') || !valOf('select[name="motivasi"]');
+            } else if (selected === 'magang') {
+                const tm = valOf('select[name="id_tempat_magang"]');
+                missing = !tm || !valOf('input[name="durasi_magang"]');
+                if (!missing && tm === 'lainnya') {
+                    missing = !valOf('input[name="tempat_magang_baru"]') || !valOf('input[name="lokasi_magang_baru"]');
+                }
+            } else if (selected === 'belum') {
+                missing = !valOf('textarea[name="aktivitas_saat_ini"]');
+            }
+
+            if (missing) {
+                Swal.fire({ icon: 'warning', title: 'Lengkapi Detail', text: 'Mohon isi semua field bertanda * sebelum melanjutkan.' });
+                return;
+            }
         }
         goToStep(step + 1);
     }
@@ -654,6 +685,20 @@
         const opt = this.options[this.selectedIndex];
         document.getElementById('tahun_masuk_kuesioner').value = opt?.dataset?.masuk || '';
         document.getElementById('tahun_lulus_kuesioner').value = opt?.dataset?.lulus || '';
+    });
+
+    document.getElementById('pendapatan_input')?.addEventListener('input', function() {
+        const digits = this.value.replace(/\D/g, '');
+        this.value = digits ? digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
+    });
+
+    document.getElementById('wizardForm')?.addEventListener('submit', function(e) {
+        const feedback = (document.getElementById('feedback')?.value || '').trim();
+        const checked = document.getElementById('termCheck')?.checked;
+        if (!feedback || !checked) {
+            e.preventDefault();
+            Swal.fire({ icon: 'warning', title: 'Form Belum Lengkap', text: 'Mohon isi Feedback dan centang pernyataan kebenaran data.' });
+        }
     });
 
     document.getElementById('tempat_magang_kuesioner')?.addEventListener('change', function() {

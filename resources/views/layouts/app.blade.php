@@ -43,6 +43,18 @@
             border-radius: 0.25rem;
             background-color: #fff;
         }
+        .sidebar .nav-item.active > .nav-link:not(.btn) {
+            background: rgba(255, 255, 255, 0.16);
+            border-left: 4px solid #ffffff;
+            font-weight: 700;
+        }
+        #content {
+            animation: tracerFadeIn 0.18s ease-out;
+        }
+        @keyframes tracerFadeIn {
+            from { opacity: 0.85; transform: translateY(2px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
     </style>
     @stack('styles')
 </head>
@@ -58,9 +70,9 @@
             </a>
 
             @php $role = auth()->user()?->role; @endphp
-            <small class="btn {{ in_array($role, ['admin', 'kepsek'], true) ? 'btn-danger' : 'btn-secondary' }} font-weight-bold text-center text-white rounded-0">
+            <div class="text-center text-white font-weight-bold" style="background-color: #e74a3b; padding: 0.45rem 0.75rem; font-size: 0.85rem; opacity: 1;">
                 {{ $role === 'admin' ? 'Admin' : ($role === 'kepsek' ? 'Kepala Sekolah' : 'Alumni') }}
-            </small>
+            </div>
 
             <hr class="sidebar-divider my-0">
 
