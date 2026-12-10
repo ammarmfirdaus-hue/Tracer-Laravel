@@ -149,6 +149,14 @@ class AlumniPortalTest extends TestCase
             'rencana_ke_depan' => 'Magang ke Jepang',
         ]))->assertRedirect(route('alumni.profile.detail'));
         $this->assertDatabaseHas('tb_kuesioner_belum', ['aktivitas_saat_ini' => 'Kursus bahasa Jepang']);
+
+        // Dashboard after submitting kuesioner shows Option A cards
+        $this->actingAs($this->alumni)->get('/alumni')
+            ->assertStatus(200)
+            ->assertSee('Kuesioner Aktif Anda')
+            ->assertSee('Riwayat Perjalanan Anda')
+            ->assertSee('Sebaran Industri')
+            ->assertSee('Masukan Anda untuk Sekolah');
     }
 
     public function test_alumni_cannot_edit_other_users_kuesioner(): void
