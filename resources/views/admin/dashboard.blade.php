@@ -74,6 +74,34 @@
         </div>
     </div>
 
+    {{-- Ringkasan Sinkronisasi Alumni Aktif --}}
+    <div class="card shadow-sm border-0 mb-4" style="background: #f8f9fc;">
+        <div class="card-body py-3 d-flex flex-wrap justify-content-between align-items-center">
+            <div class="d-flex flex-wrap align-items-center" style="gap: 1.5rem;">
+                <div>
+                    <small class="text-muted text-uppercase font-weight-bold d-block">Total Alumni Aktif</small>
+                    <span class="h5 font-weight-bold text-dark mb-0">{{ $total_alumni_aktif }}</span>
+                </div>
+                <div>
+                    <small class="text-success text-uppercase font-weight-bold d-block">Sudah Mengisi</small>
+                    <span class="h5 font-weight-bold text-success mb-0">{{ $total_sudah_mengisi }}</span>
+                </div>
+                <div>
+                    <small class="text-danger text-uppercase font-weight-bold d-block">Belum Mengisi</small>
+                    <span class="h5 font-weight-bold text-danger mb-0">{{ $total_belum_mengisi }}</span>
+                </div>
+                <div>
+                    <small class="text-info text-uppercase font-weight-bold d-block">Aktivitas Paralel</small>
+                    <span class="h5 font-weight-bold text-info mb-0">{{ $total_aktivitas_ganda }}</span>
+                </div>
+            </div>
+            <small class="text-muted mt-2 mt-lg-0">
+                <i class="fas fa-info-circle text-primary mr-1"></i>
+                Dihitung per akun alumni aktif (1 alumni yang menjalani &gt;1 aktivitas paralel dihitung di tiap jalurnya).
+            </small>
+        </div>
+    </div>
+
     <div class="row align-items-stretch">
         <div class="col-xl-8 col-lg-7 mb-4">
             <div class="card shadow h-100">

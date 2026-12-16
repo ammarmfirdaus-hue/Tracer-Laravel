@@ -8,6 +8,11 @@
             <h5 class="m-0 font-weight-bold text-primary">
                 <i class="fas fa-users mr-2"></i> Kelola Data Alumni
                 <span class="badge badge-secondary ml-1">Belum Aktif</span>
+                @if(($duplicate_nisns ?? collect())->isNotEmpty())
+                    <span class="badge badge-danger ml-1" title="Terdapat data lama dengan NISN ganda">
+                        <i class="fas fa-exclamation-triangle mr-1"></i> {{ $duplicate_nisns->count() }} NISN Duplikat
+                    </span>
+                @endif
             </h5>
             <div class="mt-2 mt-md-0">
                 <a href="{{ route('admin.laporan.export.excel') }}" class="btn btn-success btn-sm mr-1">
@@ -25,6 +30,7 @@
                         <tr>
                             <th>NO</th>
                             <th>NAMA</th>
+                            <th>NISN</th>
                             <th>JURUSAN</th>
                             <th>ANGKATAN</th>
                             <th>GENDER</th>
@@ -35,9 +41,19 @@
                     </thead>
                     <tbody>
                         @foreach($alumni_pending as $i => $row)
+                            @php
+                                $normNisn = \App\Models\Profile::normalizeNisn($row->nisn);
+                                $isDupNisn = $normNisn !== '' && ($duplicate_nisns[$normNisn] ?? 0) > 1;
+                            @endphp
                             <tr>
                                 <td>{{ $i + 1 }}</td>
                                 <td class="font-weight-bold">{{ $row->nama }}</td>
+                                <td>
+                                    <span class="{{ $isDupNisn ? 'text-danger font-weight-bold' : '' }}">{{ $row->nisn ?? '-' }}</span>
+                                    @if($isDupNisn)
+                                        <span class="badge badge-danger ml-1">Duplikat</span>
+                                    @endif
+                                </td>
                                 <td><span class="badge badge-light border px-2 py-1">{{ $row->inisial ?? $row->nama_jurusan ?? '-' }}</span></td>
                                 <td>{{ $row->nomor_angkatan ? 'Angkatan '.$row->nomor_angkatan : '-' }}</td>
                                 <td>
@@ -108,6 +124,7 @@
                         <tr>
                             <th>NO</th>
                             <th>NAMA</th>
+                            <th>NISN</th>
                             <th>JURUSAN</th>
                             <th>ANGKATAN</th>
                             <th>GENDER</th>
@@ -117,9 +134,19 @@
                     </thead>
                     <tbody>
                         @foreach($alumni_active as $i => $row)
+                            @php
+                                $normNisn = \App\Models\Profile::normalizeNisn($row->nisn);
+                                $isDupNisn = $normNisn !== '' && ($duplicate_nisns[$normNisn] ?? 0) > 1;
+                            @endphp
                             <tr>
                                 <td>{{ $i + 1 }}</td>
                                 <td class="font-weight-bold">{{ $row->nama }}</td>
+                                <td>
+                                    <span class="{{ $isDupNisn ? 'text-danger font-weight-bold' : '' }}">{{ $row->nisn ?? '-' }}</span>
+                                    @if($isDupNisn)
+                                        <span class="badge badge-danger ml-1">Duplikat</span>
+                                    @endif
+                                </td>
                                 <td><span class="badge badge-light border px-2 py-1">{{ $row->inisial ?? $row->nama_jurusan ?? '-' }}</span></td>
                                 <td>{{ $row->nomor_angkatan ? 'Angkatan '.$row->nomor_angkatan : '-' }}</td>
                                 <td>

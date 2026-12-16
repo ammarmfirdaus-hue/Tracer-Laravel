@@ -15,21 +15,37 @@ class DashboardStatsService
 {
     public function getDashboardData(): array
     {
-        $counts = Kuesioner::query()
-            ->select('status', DB::raw('COUNT(*) as total'))
-            ->groupBy('status')
-            ->pluck('total', 'status');
+        $effectiveRows = Kuesioner::getEffectiveActiveRows();
+        $counts = $effectiveRows->countBy('status');
+
+        $totalAlumniAktif = Profile::query()
+            ->join('tb_login', 'tb_login.id_login', '=', 'tb_profile.id_login')
+            ->where('tb_login.role', 'alumni')
+            ->where('tb_login.status', true)
+            ->count();
+
+        $totalSudahMengisi = $effectiveRows->pluck('id_profile')->unique()->count();
+        $totalBelumMengisi = max(0, $totalAlumniAktif - $totalSudahMengisi);
+        $totalAktivitasGanda = $effectiveRows->groupBy('id_profile')->filter(fn ($group) => $group->count() > 1)->count();
 
         $jurusanSummary = Jurusan::query()
-            ->select('tb_jurusan.nama_jurusan', DB::raw('COUNT(tb_profile.id_profile) as jumlah'))
+            ->select(
+                'tb_jurusan.nama_jurusan',
+                DB::raw("SUM(CASE WHEN tb_login.role = 'alumni' AND tb_login.status = 1 THEN 1 ELSE 0 END) as jumlah")
+            )
             ->leftJoin('tb_profile', 'tb_profile.id_jurusan', '=', 'tb_jurusan.id_jurusan')
+            ->leftJoin('tb_login', 'tb_login.id_login', '=', 'tb_profile.id_login')
             ->groupBy('tb_jurusan.id_jurusan', 'tb_jurusan.nama_jurusan')
             ->orderBy('tb_jurusan.nama_jurusan', 'asc')
             ->get();
 
         $angkatanChart = Angkatan::query()
-            ->select('tb_angkatan.tahun_masuk', DB::raw('COUNT(tb_profile.id_profile) as jumlah'))
+            ->select(
+                'tb_angkatan.tahun_masuk',
+                DB::raw("SUM(CASE WHEN tb_login.role = 'alumni' AND tb_login.status = 1 THEN 1 ELSE 0 END) as jumlah")
+            )
             ->leftJoin('tb_profile', 'tb_profile.id_angkatan', '=', 'tb_angkatan.id_angkatan')
+            ->leftJoin('tb_login', 'tb_login.id_login', '=', 'tb_profile.id_login')
             ->groupBy('tb_angkatan.tahun_masuk')
             ->orderBy('tb_angkatan.tahun_masuk', 'asc')
             ->get();
@@ -38,6 +54,7 @@ class DashboardStatsService
             ->select('tb_profile.gender', DB::raw('COUNT(*) as jumlah'))
             ->join('tb_login', 'tb_login.id_login', '=', 'tb_profile.id_login')
             ->where('tb_login.role', 'alumni')
+            ->where('tb_login.status', true)
             ->groupBy('tb_profile.gender')
             ->get();
 
@@ -54,6 +71,10 @@ class DashboardStatsService
             'jumlah_wirausaha' => (int) ($counts['wirausaha'] ?? 0),
             'jumlah_magang' => (int) ($counts['magang'] ?? 0),
             'jumlah_belum' => (int) ($counts['belum'] ?? 0),
+            'total_alumni_aktif' => $totalAlumniAktif,
+            'total_sudah_mengisi' => $totalSudahMengisi,
+            'total_belum_mengisi' => $totalBelumMengisi,
+            'total_aktivitas_ganda' => $totalAktivitasGanda,
             'jurusan_summary' => $jurusanSummary,
             'angkatan_chart' => $angkatanChart,
             'gender_labels' => $genderLabels,

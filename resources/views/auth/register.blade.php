@@ -7,7 +7,10 @@
   <link href="{{ asset('assets/css/bootstrap.min.css') }}" rel="stylesheet" />
   <style>
     body {
-      background-color: #ffffff;
+      background-image: url('{{ asset('assets/image/bg_login_alumni.jpg') }}');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
       min-height: 100vh;
       display: flex;
       align-items: center;
@@ -35,7 +38,7 @@
   </style>
 </head>
 <body>
-  <div class="form-container">
+  <div class="form-container shadow">
     <form id="registerForm" method="POST" action="{{ route('register.submit') }}">
       @csrf
       <h3 class="mb-4 text-primary text-center">Register Alumni</h3>
@@ -49,7 +52,8 @@
       </div>
       <div class="mb-3">
         <label class="form-label">NISN</label>
-        <input type="text" name="nisn" value="{{ old('nisn') }}" class="form-control" id="registerNisn" placeholder="Masukkan nisn" required />
+        <input type="text" name="nisn" value="{{ old('nisn') }}" maxlength="10" inputmode="numeric" pattern="[0-9]{10}" class="form-control" id="registerNisn" placeholder="Masukkan 10 digit NISN" required />
+        <div class="form-text">10 digit angka (1 NISN hanya untuk 1 akun).</div>
       </div>
       <div class="mb-3">
         <label class="form-label">Password</label>
@@ -63,6 +67,11 @@
 
   <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script>
+    document.getElementById('registerNisn')?.addEventListener('input', function() {
+      this.value = this.value.replace(/\D/g, '').slice(0, 10);
+    });
+  </script>
 
   @if(session('r_error') || $errors->any())
     <script>

@@ -17,6 +17,7 @@ class KuesionerController extends Controller
             ->select(
                 'tb_profile.*',
                 'tb_login.nama',
+                'tb_login.status as account_status',
                 'tb_jurusan.inisial',
                 'tb_jurusan.nama_jurusan',
                 'tb_angkatan.nomor_angkatan',
@@ -28,6 +29,14 @@ class KuesionerController extends Controller
             ->where('tb_login.role', 'alumni')
             ->orderBy('tb_login.nama')
             ->get();
+
+        $activeByProfile = Kuesioner::getEffectiveActiveRows()
+            ->groupBy('id_profile')
+            ->map(fn ($rows) => $rows->pluck('status')->unique()->values()->all());
+
+        $alumni->each(function ($row) use ($activeByProfile): void {
+            $row->active_statuses = $activeByProfile->get($row->id_profile, []);
+        });
 
         return view('admin.kuesioner.index', ['alumni' => $alumni]);
     }

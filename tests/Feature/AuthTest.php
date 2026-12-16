@@ -106,6 +106,36 @@ class AuthTest extends TestCase
         ]);
     }
 
+    public function test_register_rejects_duplicate_or_invalid_nisn(): void
+    {
+        $this->post('/auth/register', [
+            'nama' => 'Budi Satu',
+            'email' => 'budi1@example.com',
+            'nisn' => '0071234567',
+            'password' => 'rahasia123',
+        ])->assertRedirect(route('login'));
+
+        // Same NISN with different email (even with whitespace) must fail
+        $this->post('/auth/register', [
+            'nama' => 'Budi Dua',
+            'email' => 'budi2@example.com',
+            'nisn' => ' 0071234567 ',
+            'password' => 'rahasia123',
+        ])->assertSessionHasErrors('nisn');
+
+        $this->assertDatabaseMissing('tb_login', [
+            'email' => 'budi2@example.com',
+        ]);
+
+        // Non-10-digit NISN must fail
+        $this->post('/auth/register', [
+            'nama' => 'Budi Pendek',
+            'email' => 'budi3@example.com',
+            'nisn' => '12345',
+            'password' => 'rahasia123',
+        ])->assertSessionHasErrors('nisn');
+    }
+
     public function test_login_endpoint_is_rate_limited(): void
     {
         for ($i = 0; $i < 5; $i++) {

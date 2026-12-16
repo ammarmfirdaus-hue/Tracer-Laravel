@@ -241,7 +241,7 @@
                                 </div>
                                 <div class="col-md-3 mb-3">
                                     <label class="font-weight-bold">NISN <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control bg-light" id="nisn_diri" name="nisn" value="{{ old('nisn', $profile?->nisn) }}" required />
+                                    <input type="text" maxlength="10" inputmode="numeric" pattern="[0-9]{10}" placeholder="10 digit NISN" class="form-control bg-light" id="nisn_diri" name="nisn" value="{{ old('nisn', $profile?->nisn) }}" required />
                                 </div>
                                 <div class="col-md-3 mb-3">
                                     <label class="font-weight-bold">No. HP <span class="text-danger">*</span></label>
@@ -290,6 +290,30 @@
                                     </div>
                                 @endforeach
                             </div>
+
+                            @if($has_active_kuesioner ?? false)
+                                <div id="updateModeBox" class="border rounded p-3 mt-2 bg-light">
+                                    <div class="font-weight-bold text-dark small mb-2">
+                                        <i class="fas fa-sync-alt text-primary mr-1"></i>
+                                        Status aktif Anda saat ini:
+                                        @foreach($active_statuses as $st)
+                                            <span class="badge badge-primary mr-1">{{ \App\Models\Kuesioner::statusLabel($st) }}</span>
+                                        @endforeach
+                                    </div>
+                                    <div class="custom-control custom-radio mb-2">
+                                        <input type="radio" id="modeReplace" name="update_mode" value="replace" class="custom-control-input" {{ old('update_mode', 'replace') === 'replace' ? 'checked' : '' }}>
+                                        <label class="custom-control-label small text-dark" for="modeReplace">
+                                            <strong>Gantikan status aktif sebelumnya</strong> — aktivitas sebelumnya sudah selesai/berhenti (status lama disimpan sebagai riwayat).
+                                        </label>
+                                    </div>
+                                    <div class="custom-control custom-radio">
+                                        <input type="radio" id="modeParallel" name="update_mode" value="parallel" class="custom-control-input" {{ old('update_mode') === 'parallel' ? 'checked' : '' }}>
+                                        <label class="custom-control-label small text-dark" for="modeParallel">
+                                            <strong>Tambahkan sebagai aktivitas paralel</strong> — aktivitas sebelumnya masih berjalan bersamaan (mis. Bekerja sambil Kuliah kelas karyawan, Wirausaha, atau Magang).
+                                        </label>
+                                    </div>
+                                </div>
+                            @endif
 
                             <div class="d-flex justify-content-between mt-4">
                                 <button type="button" class="btn btn-light border px-4" onclick="goToStep(1)">
@@ -660,6 +684,15 @@
         document.querySelectorAll('.status-section').forEach(el => el.classList.add('d-none'));
         if (status) {
             document.getElementById('section_' + status)?.classList.remove('d-none');
+        }
+        var modeParallel = document.getElementById('modeParallel');
+        var modeReplace = document.getElementById('modeReplace');
+        if (modeParallel && modeReplace) {
+            var isBelum = status === 'belum';
+            modeParallel.disabled = isBelum;
+            if (isBelum) {
+                modeReplace.checked = true;
+            }
         }
     }
 

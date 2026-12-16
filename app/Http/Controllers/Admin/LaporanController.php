@@ -17,7 +17,7 @@ class LaporanController extends Controller
         $idAngkatan = $request->integer('angkatan') ?: null;
         $idJurusan = $request->integer('jurusan') ?: null;
         $statusFilter = $request->string('status')->toString() ?: null;
-        $statusDisplay = $request->string('status_display')->toString() ?: null;
+        $statusDisplay = $request->string('status_display')->toString() ?: 'Aktif';
 
         $data = $service->getFilteredData($idAngkatan, $idJurusan, $statusFilter, $statusDisplay);
 
@@ -54,7 +54,7 @@ class LaporanController extends Controller
         $idAngkatan = $request->integer('angkatan') ?: null;
         $idJurusan = $request->integer('jurusan') ?: null;
         $statusFilter = $request->string('status')->toString() ?: null;
-        $statusDisplay = $request->string('status_display')->toString() ?: null;
+        $statusDisplay = $request->string('status_display')->toString() ?: 'Aktif';
 
         $data = $service->getFilteredData($idAngkatan, $idJurusan, $statusFilter, $statusDisplay);
 

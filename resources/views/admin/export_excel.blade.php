@@ -29,7 +29,7 @@
                     <td>{{ $row->nisn }}</td>
                     <td>{{ $row->nama_jurusan ?? '-' }}</td>
                     <td>{{ $row->nomor_angkatan ?? '-' }}</td>
-                    <td>{{ $row->status ?? '-' }}</td>
+                    <td>{{ $row->status_label ?? ($row->status ? ucfirst($row->status) : 'Belum Mengisi') }}</td>
                     <td>{{ $row->no_hp ?? '-' }}</td>
                 </tr>
             @endforeach

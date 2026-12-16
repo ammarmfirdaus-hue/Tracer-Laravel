@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Alumni;
 
+use App\Models\Profile;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreKuesionerRequest extends FormRequest
@@ -11,15 +12,25 @@ class StoreKuesionerRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'nisn' => Profile::normalizeNisn($this->input('nisn')),
+        ]);
+    }
+
     public function rules(): array
     {
+        $profileId = Profile::where('id_login', $this->user()?->id_login)->value('id_profile');
+
         return [
             'gender' => ['required', 'in:L,P'],
             'id_jurusan' => ['required', 'integer', 'exists:tb_jurusan,id_jurusan'],
             'id_angkatan' => ['required', 'integer', 'exists:tb_angkatan,id_angkatan'],
-            'nisn' => ['required', 'string', 'max:20'],
+            'nisn' => Profile::nisnRules($profileId),
             'no_hp' => ['required', 'string', 'max:20'],
             'status' => ['required', 'in:bekerja,kuliah,wirausaha,magang,belum'],
+            'update_mode' => ['nullable', 'in:replace,parallel'],
             'status_display' => ['nullable', 'in:Aktif,Nonaktif'],
             'tantangan_lulus' => ['nullable', 'string'],
             'feedback' => ['required', 'string'],
@@ -63,5 +74,10 @@ class StoreKuesionerRequest extends FormRequest
             'aktivitas_saat_ini' => ['required_if:status,belum', 'nullable', 'string'],
             'rencana_ke_depan' => ['nullable', 'string'],
         ];
+    }
+
+    public function messages(): array
+    {
+        return Profile::nisnMessages();
     }
 }

@@ -96,7 +96,7 @@
                                     <div class="input-group-prepend">
                                         <span class="input-group-text bg-light border-right-0"><i class="fas fa-id-card text-primary"></i></span>
                                     </div>
-                                    <input type="text" name="nisn" class="form-control border-left-0 pl-0 bg-light" value="{{ old('nisn', $profile?->nisn) }}" required placeholder="Masukkan NISN">
+                                    <input type="text" name="nisn" maxlength="10" inputmode="numeric" pattern="[0-9]{10}" class="form-control border-left-0 pl-0 bg-light" value="{{ old('nisn', $profile?->nisn) }}" required placeholder="10 digit NISN">
                                 </div>
                             </div>
 

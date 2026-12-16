@@ -34,15 +34,32 @@ class AlumniController extends Controller
             ->orderBy('tb_login.nama')
             ->get();
 
+        $duplicateNisns = $baseQuery
+            ->map(fn ($row) => Profile::normalizeNisn($row->nisn))
+            ->filter(fn (string $nisn) => $nisn !== '' && $nisn !== '-')
+            ->countBy()
+            ->filter(fn (int $count) => $count > 1);
+
         return view('admin.kelola_alumni.index', [
             'alumni_pending' => $baseQuery->filter(fn ($row) => ! (bool) $row->account_status)->values(),
             'alumni_active' => $baseQuery->filter(fn ($row) => (bool) $row->account_status)->values(),
+            'duplicate_nisns' => $duplicateNisns,
         ]);
     }
 
     public function approve(int $id_profile): RedirectResponse
     {
         $profile = Profile::findOrFail($id_profile);
+        $nisn = Profile::normalizeNisn($profile->nisn);
+        $activeOwner = $nisn !== '' ? Profile::findActiveOwnerByNisn($nisn, $profile->id_profile) : null;
+
+        if ($activeOwner) {
+            $ownerName = $activeOwner->login?->nama ?? 'alumni lain';
+
+            return redirect()->route('admin.alumni.index')
+                ->with('error', "Akun tidak dapat diaktifkan karena NISN {$nisn} sudah digunakan oleh akun aktif atas nama {$ownerName}. Silakan edit NISN atau hapus akun duplikat ini.");
+        }
+
         User::where('id_login', $profile->id_login)->update(['status' => true]);
 
         return redirect()->route('admin.alumni.index')->with('success', 'Akun alumni berhasil disetujui dan diaktifkan!');
@@ -85,11 +102,16 @@ class AlumniController extends Controller
     public function update(Request $request, int $id_profile): RedirectResponse
     {
         $profile = Profile::findOrFail($id_profile);
+        $request->merge([
+            'nisn' => Profile::normalizeNisn($request->input('nisn')),
+        ]);
+
         $validated = $request->validate([
             'id_jurusan' => ['required', 'integer', 'exists:tb_jurusan,id_jurusan'],
             'id_angkatan' => ['required', 'integer', 'exists:tb_angkatan,id_angkatan'],
+            'nisn' => Profile::nisnRules($profile->id_profile),
             'no_hp' => ['nullable', 'string', 'max:20'],
-        ]);
+        ], Profile::nisnMessages());
 
         $profile->update($validated);
 

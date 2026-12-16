@@ -30,6 +30,11 @@
                     </select>
                 </div>
                 <div class="form-group">
+                    <label>NISN</label>
+                    <input type="text" name="nisn" class="form-control" maxlength="10" inputmode="numeric" pattern="[0-9]{10}" placeholder="10 digit angka NISN" value="{{ old('nisn', $profile->nisn) }}" required>
+                    <small class="form-text text-muted">Wajib 10 digit angka dan unik untuk setiap akun alumni.</small>
+                </div>
+                <div class="form-group">
                     <label>No. HP</label>
                     <input type="text" name="no_hp" class="form-control" value="{{ old('no_hp', $profile->no_hp) }}">
                 </div>

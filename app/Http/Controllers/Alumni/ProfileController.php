@@ -7,6 +7,7 @@ use App\Http\Requests\Alumni\UpdateProfileRequest;
 use App\Models\Angkatan;
 use App\Models\Jurusan;
 use App\Models\KuesionerBekerja;
+use App\Models\KuesionerBelum;
 use App\Models\KuesionerKuliah;
 use App\Models\KuesionerMagang;
 use App\Models\KuesionerWirausaha;
@@ -118,6 +119,16 @@ class ProfileController extends Controller
         }
         if ($wirausaha) {
             $statusList[] = 'Wirausaha';
+        }
+        if (empty($statusList)) {
+            $belumAktif = KuesionerBelum::query()
+                ->join('tb_kuesioner', 'tb_kuesioner.id_kuesioner', '=', 'tb_kuesioner_belum.id_kuesioner')
+                ->where('tb_kuesioner.id_profile', $profile->id_profile)
+                ->where('tb_kuesioner.status_display', 'Aktif')
+                ->exists();
+            if ($belumAktif) {
+                $statusList[] = 'Belum Bekerja/Kuliah';
+            }
         }
 
         return view('alumni.profile', [

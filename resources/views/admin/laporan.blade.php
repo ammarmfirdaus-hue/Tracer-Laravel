@@ -50,17 +50,17 @@
                         <label class="small font-weight-bold">Status Saat Ini</label>
                         <select name="status" class="form-control">
                             <option value="">-- Semua Status --</option>
-                            @foreach(['bekerja' => 'Bekerja', 'kuliah' => 'Kuliah', 'wirausaha' => 'Wirausaha', 'magang' => 'Bekerja LN / Magang', 'belum' => 'Belum Bekerja/Kuliah'] as $val => $lbl)
+                            @foreach(['bekerja' => 'Bekerja', 'kuliah' => 'Kuliah', 'wirausaha' => 'Wirausaha', 'magang' => 'Bekerja LN / Magang', 'belum' => 'Belum Bekerja/Kuliah', 'belum_mengisi' => 'Belum Mengisi Kuesioner'] as $val => $lbl)
                                 <option value="{{ $val }}" {{ $selected_status === $val ? 'selected' : '' }}>{{ $lbl }}</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="col-md-3 mb-3">
-                        <label class="small font-weight-bold">Status Kuesioner</label>
+                        <label class="small font-weight-bold">Mode Data Kuesioner</label>
                         <select name="status_display" class="form-control">
-                            <option value="">-- Semua Status Kuesioner --</option>
-                            <option value="Aktif" {{ $selected_status_display === 'Aktif' ? 'selected' : '' }}>Aktif</option>
-                            <option value="Nonaktif" {{ $selected_status_display === 'Nonaktif' ? 'selected' : '' }}>Nonaktif</option>
+                            <option value="Aktif" {{ ($selected_status_display ?? 'Aktif') === 'Aktif' ? 'selected' : '' }}>Aktif (Per Akun Alumni)</option>
+                            <option value="Nonaktif" {{ $selected_status_display === 'Nonaktif' ? 'selected' : '' }}>Riwayat (Nonaktif)</option>
+                            <option value="semua" {{ $selected_status_display === 'semua' ? 'selected' : '' }}>Semua Riwayat Submit</option>
                         </select>
                     </div>
                 </div>
@@ -75,13 +75,26 @@
     </div>
 
     {{-- 6 Kartu Statistik --}}
-    <div class="row mb-4">
-        <div class="col-md-2 mb-2"><div class="card border-left-dark shadow-sm p-3 h-100"><small class="text-muted font-weight-bold">TOTAL ALUMNI</small><h4 class="font-weight-bold mb-0">{{ $total_alumni }}</h4></div></div>
+    <div class="row mb-3">
+        <div class="col-md-2 mb-2"><div class="card border-left-dark shadow-sm p-3 h-100"><small class="text-muted font-weight-bold">TOTAL ALUMNI AKTIF</small><h4 class="font-weight-bold mb-0">{{ $total_alumni }}</h4></div></div>
         <div class="col-md-2 mb-2"><div class="card border-left-primary shadow-sm p-3 h-100"><small class="text-primary font-weight-bold">BEKERJA</small><h4 class="font-weight-bold mb-0">{{ $status_count['bekerja'] }}</h4></div></div>
         <div class="col-md-2 mb-2"><div class="card border-left-success shadow-sm p-3 h-100"><small class="text-success font-weight-bold">KULIAH</small><h4 class="font-weight-bold mb-0">{{ $status_count['kuliah'] }}</h4></div></div>
         <div class="col-md-2 mb-2"><div class="card border-left-info shadow-sm p-3 h-100"><small class="text-info font-weight-bold">WIRAUSAHA</small><h4 class="font-weight-bold mb-0">{{ $status_count['wirausaha'] }}</h4></div></div>
         <div class="col-md-2 mb-2"><div class="card border-left-warning shadow-sm p-3 h-100"><small class="text-warning font-weight-bold">BEKERJA LN/MAGANG</small><h4 class="font-weight-bold mb-0">{{ $status_count['magang'] }}</h4></div></div>
         <div class="col-md-2 mb-2"><div class="card border-left-danger shadow-sm p-3 h-100"><small class="text-danger font-weight-bold">BELUM</small><h4 class="font-weight-bold mb-0">{{ $status_count['belum'] }}</h4></div></div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4" style="background: #f8f9fc;">
+        <div class="card-body py-2 px-3 d-flex flex-wrap justify-content-between align-items-center small">
+            <div>
+                <span class="mr-3"><strong>Sudah Mengisi:</strong> <span class="text-success font-weight-bold">{{ $total_sudah_mengisi }}</span> alumni</span>
+                <span class="mr-3"><strong>Belum Mengisi:</strong> <span class="text-danger font-weight-bold">{{ $total_belum_mengisi }}</span> alumni</span>
+                <span><strong>Aktivitas Paralel:</strong> <span class="text-info font-weight-bold">{{ $total_aktivitas_ganda }}</span> alumni</span>
+            </div>
+            <span class="text-muted mt-1 mt-md-0">
+                Export Excel/PDF menampilkan 1 baris per akun alumni aktif (status paralel digabung).
+            </span>
+        </div>
     </div>
 
     {{-- 4 Donut Charts Kesesuaian Jurusan --}}
@@ -135,6 +148,16 @@
                         <i class="fas fa-building mr-1"></i> Bekerja LN/Magang ({{ $detail_magang->count() }})
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link font-weight-bold" data-toggle="tab" href="#tab-belum">
+                        <i class="fas fa-clock mr-1"></i> Belum Bekerja/Kuliah ({{ $detail_belum->count() }})
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link font-weight-bold text-danger" data-toggle="tab" href="#tab-belum-mengisi">
+                        <i class="fas fa-user-times mr-1"></i> Belum Mengisi ({{ $detail_belum_mengisi->count() }})
+                    </a>
+                </li>
             </ul>
         </div>
         <div class="card-body">
@@ -145,7 +168,7 @@
                             <thead><tr><th>No</th><th>Nama</th><th>Jurusan (Asal)</th><th>Tahun Lulus</th><th>Perusahaan</th><th>Jabatan</th><th>Status</th></tr></thead>
                             <tbody>
                                 @foreach($detail_bekerja as $i => $r)
-                                    <tr><td>{{ $i + 1 }}</td><td class="font-weight-bold">{{ $r->nama }}</td><td>{{ $r->nama_jurusan ?? '-' }}</td><td>{{ $r->tahun_lulus ?? '-' }}</td><td>{{ $r->nama_perusahaan ?? '-' }}</td><td>{{ $r->jabatan ?? '-' }}</td><td>{{ $r->status_pekerjaan ?? '-' }}</td></tr>
+                                    <tr><td>{{ $i + 1 }}</td><td class="font-weight-bold">{{ $r->nama }}</td><td>{{ $r->nama_jurusan ?? '-' }}</td><td>{{ $r->tahun_lulus ?? '-' }}</td><td>{{ $r->nama_perusahaan ?? '-' }}@if(!empty($r->kategori_perusahaan)) <small class="text-muted">({{ $r->kategori_perusahaan }})</small>@endif</td><td>{{ $r->jabatan ?? '-' }}</td><td>{{ $r->status_pekerjaan ?? '-' }}</td></tr>
                                 @endforeach
                             </tbody>
                         </table>
@@ -182,6 +205,30 @@
                             <tbody>
                                 @foreach($detail_magang as $i => $r)
                                     <tr><td>{{ $i + 1 }}</td><td class="font-weight-bold">{{ $r->nama }}</td><td>{{ $r->nama_jurusan ?? '-' }}</td><td>{{ $r->tahun_lulus ?? '-' }}</td><td>{{ $r->nama_tempat ?? '-' }}</td><td>{{ $r->lokasi_magang ?? '-' }}</td><td>{{ $r->durasi_magang ?? '-' }}</td></tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="tab-belum">
+                    <div class="table-responsive">
+                        <table class="table table-enhanced init-datatable" width="100%">
+                            <thead><tr><th>No</th><th>Nama</th><th>Jurusan (Asal)</th><th>Tahun Lulus</th><th>Aktivitas Saat Ini</th><th>Rencana Ke Depan</th><th>No. HP</th></tr></thead>
+                            <tbody>
+                                @foreach($detail_belum as $i => $r)
+                                    <tr><td>{{ $i + 1 }}</td><td class="font-weight-bold">{{ $r->nama }}</td><td>{{ $r->nama_jurusan ?? '-' }}</td><td>{{ $r->tahun_lulus ?? '-' }}</td><td>{{ $r->aktivitas_saat_ini ?? '-' }}</td><td>{{ $r->rencana_ke_depan ?? '-' }}</td><td>{{ $r->no_hp ?? '-' }}</td></tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="tab-belum-mengisi">
+                    <div class="table-responsive">
+                        <table class="table table-enhanced init-datatable" width="100%">
+                            <thead><tr><th>No</th><th>Nama</th><th>NISN</th><th>Jurusan</th><th>Angkatan</th><th>No. HP</th></tr></thead>
+                            <tbody>
+                                @foreach($detail_belum_mengisi as $i => $r)
+                                    <tr><td>{{ $i + 1 }}</td><td class="font-weight-bold">{{ $r->nama }}</td><td>{{ $r->nisn ?? '-' }}</td><td>{{ $r->nama_jurusan ?? '-' }}</td><td>{{ $r->nomor_angkatan ? 'Angkatan '.$r->nomor_angkatan : '-' }}</td><td>{{ $r->no_hp ?? '-' }}</td></tr>
                                 @endforeach
                             </tbody>
                         </table>

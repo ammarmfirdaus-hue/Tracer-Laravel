@@ -30,12 +30,24 @@ class KuesionerController extends Controller
             ->where('id_login', $user->id_login)
             ->first();
 
+        $activeStatuses = [];
+        if ($profile) {
+            $activeStatuses = Kuesioner::where('id_profile', $profile->id_profile)
+                ->where('status_display', 'Aktif')
+                ->pluck('status')
+                ->unique()
+                ->values()
+                ->all();
+        }
+
         return view('alumni.kuesioner', [
             'profile' => $profile,
             'jurusan' => Jurusan::all(),
             'angkatan' => Angkatan::all(),
             'tempat_magang' => TempatMagang::all(),
             'perusahaan' => Perusahaan::all(),
+            'active_statuses' => $activeStatuses,
+            'has_active_kuesioner' => ! empty($activeStatuses),
         ]);
     }
 
@@ -55,6 +67,20 @@ class KuesionerController extends Controller
                     'no_hp' => $data['no_hp'],
                 ]
             );
+
+            $updateMode = $data['update_mode'] ?? 'replace';
+            if ($data['status'] === 'belum' || $updateMode === 'replace') {
+                Kuesioner::where('id_profile', $profile->id_profile)
+                    ->where('status_display', 'Aktif')
+                    ->update(['status_display' => 'Nonaktif']);
+            } else {
+                // Mode paralel: nonaktifkan status yang sama & status 'belum',
+                // pertahankan aktivitas aktif lain (mis. bekerja + kuliah, kuliah + wirausaha, magang + kuliah, dll).
+                Kuesioner::where('id_profile', $profile->id_profile)
+                    ->whereIn('status', [$data['status'], 'belum'])
+                    ->where('status_display', 'Aktif')
+                    ->update(['status_display' => 'Nonaktif']);
+            }
 
             $kuesioner = Kuesioner::create([
                 'id_profile' => $profile->id_profile,

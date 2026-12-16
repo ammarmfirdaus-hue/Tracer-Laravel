@@ -17,7 +17,8 @@
     </div>
     <h2>Laporan Tracer Study - SMK Mitra Industri MM2100</h2>
     <p>Angkatan: {{ $nama_angkatan }} | Jurusan: {{ $nama_jurusan }} | Tanggal: {{ $tanggal }}</p>
-    <p>Total Alumni: {{ $total_alumni }} | Bekerja: {{ $status_count['bekerja'] }} | Kuliah: {{ $status_count['kuliah'] }} | Wirausaha: {{ $status_count['wirausaha'] }} | Magang: {{ $status_count['magang'] }} | Belum: {{ $status_count['belum'] }}</p>
+    <p>Total Alumni Aktif: {{ $total_alumni }} | Sudah Mengisi: {{ $total_sudah_mengisi }} | Belum Mengisi: {{ $total_belum_mengisi }} | Aktivitas Paralel: {{ $total_aktivitas_ganda }}</p>
+    <p>Bekerja: {{ $status_count['bekerja'] }} | Kuliah: {{ $status_count['kuliah'] }} | Wirausaha: {{ $status_count['wirausaha'] }} | Magang: {{ $status_count['magang'] }} | Belum Bekerja/Kuliah: {{ $status_count['belum'] }}</p>
 
     <table>
         <thead>
@@ -39,7 +40,7 @@
                     <td>{{ $row->gender }}</td>
                     <td>{{ $row->nama_jurusan ?? '-' }}</td>
                     <td>{{ $row->nomor_angkatan ? 'Angkatan '.$row->nomor_angkatan : '-' }}</td>
-                    <td>{{ $row->status ? ucfirst($row->status) : 'Belum Mengisi' }}</td>
+                    <td>{{ $row->status_label ?? ($row->status ? ucfirst($row->status) : 'Belum Mengisi') }}</td>
                     <td>{{ $row->no_hp ?? '-' }}</td>
                 </tr>
             @endforeach

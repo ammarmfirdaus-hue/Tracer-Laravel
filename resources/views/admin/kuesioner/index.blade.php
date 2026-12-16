@@ -47,10 +47,28 @@
                                     @endif
                                 </td>
                                 <td>
-                                    @if($row->aktivitas)
-                                        <span class="badge badge-primary px-2 py-1">{{ ucfirst($row->aktivitas) }}</span>
+                                    @php
+                                        $badgeColors = [
+                                            'bekerja' => 'badge-primary',
+                                            'kuliah' => 'badge-success',
+                                            'wirausaha' => 'badge-info',
+                                            'magang' => 'badge-warning',
+                                            'belum' => 'badge-danger',
+                                        ];
+                                        $activeList = $row->active_statuses ?? [];
+                                    @endphp
+                                    @if(!empty($activeList))
+                                        @foreach($activeList as $st)
+                                            <span class="badge {{ $badgeColors[$st] ?? 'badge-secondary' }} px-2 py-1 mr-1 mb-1">
+                                                {{ \App\Models\Kuesioner::statusLabel($st) }}
+                                            </span>
+                                        @endforeach
+                                    @elseif($row->aktivitas)
+                                        <span class="badge badge-secondary px-2 py-1">
+                                            {{ \App\Models\Kuesioner::statusLabel($row->aktivitas) }} (Nonaktif)
+                                        </span>
                                     @else
-                                        <span class="text-muted">-</span>
+                                        <span class="text-muted">Belum Mengisi</span>
                                     @endif
                                 </td>
                                 <td>
