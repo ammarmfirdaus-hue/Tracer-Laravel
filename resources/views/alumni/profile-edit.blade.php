@@ -131,11 +131,6 @@
                     </h6>
                 </div>
                 <div class="card-body p-4">
-                    @if($errors->has('current_password') || $errors->has('password'))
-                        <div class="alert alert-danger">
-                            {{ $errors->first() }}
-                        </div>
-                    @endif
                     <form method="POST" action="{{ route('alumni.profile.password') }}">
                         @csrf
                         <div class="form-group mb-3">

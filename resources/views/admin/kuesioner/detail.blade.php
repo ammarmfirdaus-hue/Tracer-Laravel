@@ -7,10 +7,10 @@
         <a href="{{ route('admin.kuesioner.index') }}" class="btn btn-secondary btn-sm">Kembali</a>
     </div>
 
-    <div class="card shadow-sm">
+    <div class="card shadow-sm border-0">
         <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-bordered">
+                <table class="table table-enhanced" width="100%">
                     <thead>
                         <tr>
                             <th>No</th>
@@ -35,7 +35,7 @@
                                 <td>{{ $k->created_at }}</td>
                                 <td>
                                     <a href="{{ route('admin.kuesioner.edit', $k->id_kuesioner) }}" class="btn btn-warning btn-sm">Edit</a>
-                                    <form method="POST" action="{{ route('admin.kuesioner.destroy', [$k->id_kuesioner, $profile->id_profile]) }}" style="display:inline;" onsubmit="return confirm('Hapus kuesioner ini?')">
+                                    <form method="POST" action="{{ route('admin.kuesioner.destroy', [$k->id_kuesioner, $profile->id_profile]) }}" style="display:inline;" data-confirm="Hapus kuesioner ini?" data-confirm-title="Hapus Kuesioner?" data-confirm-text="Ya, Hapus">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-danger btn-sm">Hapus</button>

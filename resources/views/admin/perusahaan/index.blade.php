@@ -17,17 +17,6 @@
             </div>
         </div>
         <div class="card-body">
-            @if(session('import_errors'))
-                <div class="alert alert-warning">
-                    <strong>Beberapa baris dilewati:</strong>
-                    <ul class="mb-0">
-                        @foreach(session('import_errors') as $err)
-                            <li>{{ $err }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
             <div class="table-responsive">
                 <table class="table table-enhanced init-datatable" width="100%">
                     <thead>
@@ -59,7 +48,7 @@
                                         <a href="{{ route('admin.perusahaan.edit', $row->id_perusahaan) }}" class="btn btn-warning btn-sm shadow-sm" title="Edit">
                                             <i class="fas fa-edit"></i>
                                         </a>
-                                        <form method="POST" action="{{ route('admin.perusahaan.destroy', $row->id_perusahaan) }}" style="display:inline;" onsubmit="return confirm('Hapus perusahaan ini?')">
+                                        <form method="POST" action="{{ route('admin.perusahaan.destroy', $row->id_perusahaan) }}" style="display:inline;" data-confirm="Hapus perusahaan ini?" data-confirm-title="Hapus Perusahaan?" data-confirm-text="Ya, Hapus">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-danger btn-sm shadow-sm" title="Hapus">

@@ -194,19 +194,20 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('assets/vendor/chart.js/Chart.min.js') }}"></script>
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    window.onPageReady(function() {
         const charts = @json($kesesuaian_charts);
         const colors = ['#e74a3b', '#f6c23e', '#36b9cc', '#1cc88a', '#4e73df'];
-        Object.keys(charts).forEach(function(key) {
-            const canvas = document.getElementById('chart_kesesuaian_' + key);
-            if (!canvas) return;
+        const renderDoughnut = function(canvas, data) {
+            if (canvas.dataset.chartRendered) return;
+            canvas.dataset.chartRendered = '1';
             new Chart(canvas, {
                 type: 'doughnut',
                 data: {
                     labels: ['1', '2', '3', '4', '5'],
                     datasets: [{
-                        data: charts[key],
+                        data: data,
                         backgroundColor: colors,
                         borderWidth: 2
                     }]
@@ -217,6 +218,22 @@
                     legend: { display: false }
                 }
             });
+        };
+
+        Object.keys(charts).forEach(function(key) {
+            const canvas = document.getElementById('chart_kesesuaian_' + key);
+            if (!canvas) return;
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver(function(entries) {
+                    if (entries.some(function(entry) { return entry.isIntersecting; })) {
+                        renderDoughnut(canvas, charts[key]);
+                        observer.disconnect();
+                    }
+                }, { rootMargin: '120px 0px' });
+                observer.observe(canvas);
+            } else {
+                renderDoughnut(canvas, charts[key]);
+            }
         });
     });
 </script>

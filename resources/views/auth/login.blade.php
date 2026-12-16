@@ -66,12 +66,12 @@
   <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-  @if(session('error'))
+  @if(session('error') || $errors->any())
     <script>
       Swal.fire({
         icon: 'error',
         title: 'Gagal!',
-        text: @json(session('error')),
+        text: @json(session('error') ?? $errors->first()),
         showConfirmButton: true
       });
     </script>

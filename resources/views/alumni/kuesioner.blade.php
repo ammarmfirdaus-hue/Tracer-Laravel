@@ -1,7 +1,36 @@
 @extends('layouts.app')
 
 @push('styles')
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <style>
+    .select2-container--default .select2-selection--single {
+        border: 1px solid #ced4da;
+        border-radius: 0.25rem;
+        height: 38px;
+        padding: 0.375rem 0.75rem;
+        background-color: #f8f9fa;
+        font-size: 0.95rem;
+    }
+    .select2-container--default.select2-container--focus .select2-selection--single,
+    .select2-container--default .select2-selection--single:focus {
+        border-color: #80bdff;
+        outline: 0;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        color: #495057;
+        padding-left: 0;
+        line-height: 1.25;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 36px;
+        right: 3px;
+    }
+    .select2-dropdown {
+        border: 1px solid #ced4da;
+        border-radius: 0.25rem;
+        background-color: #fff;
+    }
     .wizard-card {
         border-radius: 12px;
         overflow: hidden;
@@ -135,16 +164,6 @@
                 </div>
 
                 <div class="card-body p-4 p-md-5">
-                    @if($errors->any())
-                        <div class="alert alert-danger">
-                            <ul class="mb-0">
-                                @foreach($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-
                     {{-- 4-Step Stepper --}}
                     <div class="wizard-stepper">
                         <div class="step-item active" data-step-indicator="1">
@@ -565,8 +584,9 @@
 @endsection
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
-    let currentStep = 1;
+    var currentStep = 1;
 
     function goToStep(step) {
         currentStep = step;
@@ -665,7 +685,7 @@
         });
     });
 
-    document.addEventListener('DOMContentLoaded', function() {
+    window.onPageReady(function() {
         const preChecked = document.querySelector('input[name="status"]:checked');
         if (preChecked) {
             preChecked.closest('.status-choice-card')?.classList.add('selected-' + preChecked.value);

@@ -126,7 +126,7 @@
             </div>
             <div class="card-body">
                 <div class="table-responsive">
-                    <table class="table table-bordered table-sm">
+                    <table class="table table-enhanced" width="100%">
                         <thead>
                             <tr>
                                 <th>Kategori</th>

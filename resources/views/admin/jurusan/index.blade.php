@@ -33,7 +33,7 @@
                                         <a href="{{ route('admin.jurusan.edit', $row->id_jurusan) }}" class="btn btn-warning btn-sm shadow-sm" title="Edit">
                                             <i class="fas fa-edit"></i>
                                         </a>
-                                        <form method="POST" action="{{ route('admin.jurusan.destroy', $row->id_jurusan) }}" style="display:inline;" onsubmit="return confirm('Hapus jurusan ini?')">
+                                        <form method="POST" action="{{ route('admin.jurusan.destroy', $row->id_jurusan) }}" style="display:inline;" data-confirm="Hapus jurusan ini?" data-confirm-title="Hapus Jurusan?" data-confirm-text="Ya, Hapus">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-danger btn-sm shadow-sm" title="Hapus">

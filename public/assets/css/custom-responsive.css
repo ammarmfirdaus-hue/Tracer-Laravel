@@ -44,10 +44,90 @@ body {
    SIDEBAR TOGGLE - Content Stability
    ============================================ */
 
-/* Ensure content wrapper properly fills available space */
+/* Ensure content wrapper properly fills available space without layout-shift animations */
 #content-wrapper {
 	min-height: 100vh;
-	transition: all 0.3s ease-in-out;
+}
+
+/* Cross-document smooth transition: keep sidebar & topbar steady */
+@view-transition {
+	navigation: auto;
+}
+
+.sidebar-modern {
+	view-transition-name: app-sidebar;
+}
+
+.topbar.sticky-top {
+	view-transition-name: app-topbar;
+}
+
+::view-transition-old(app-sidebar),
+::view-transition-new(app-sidebar),
+::view-transition-old(app-topbar),
+::view-transition-new(app-topbar) {
+	animation: none;
+}
+
+::view-transition-old(root) {
+	animation-duration: 90ms;
+}
+
+::view-transition-new(root) {
+	animation-duration: 120ms;
+}
+
+/* Smooth partial navigation progress & content transition */
+#pjax-progress {
+	position: fixed;
+	top: 0;
+	left: 0;
+	height: 3px;
+	width: 0;
+	background: linear-gradient(90deg, #4e73df 0%, #36b9cc 100%);
+	z-index: 9999;
+	opacity: 0;
+	pointer-events: none;
+	transition: width 0.25s ease, opacity 0.2s ease;
+}
+
+#pjax-progress.active {
+	opacity: 1;
+}
+
+#pjax-container {
+	transition: opacity 0.12s ease;
+}
+
+#pjax-container.pjax-loading {
+	opacity: 0.75;
+}
+
+#pjax-container.pjax-enter {
+	animation: pjaxFadeSlideIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pjaxFadeSlideIn {
+	from {
+		opacity: 0.88;
+		transform: translateY(4px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+/* Lazy rendering for sections further below the fold */
+#content .container-fluid > .card:nth-of-type(n+3),
+#content .container-fluid > .row:nth-of-type(n+3) {
+	content-visibility: auto;
+	contain-intrinsic-size: auto 320px;
+}
+
+/* Keep header & first 10 rows visible immediately; hide rows 11+ until DataTables paginates */
+table.init-datatable:not(.dataTable) tbody tr:nth-child(n+11) {
+	display: none;
 }
 
 /* When sidebar is toggled (collapsed), ensure smooth transition */
@@ -99,14 +179,24 @@ body {
 
 	/* Table improvements for mobile */
 	.table-responsive {
-		border: 0;
+		border-radius: 0.5rem;
 	}
 
 	.table td,
 	.table th {
 		white-space: nowrap;
-		padding: 0.5rem 0.4rem;
+		padding: 0.65rem 0.75rem;
 		font-size: 0.85rem;
+	}
+
+	.table td:first-child,
+	.table th:first-child {
+		padding-left: 1rem;
+	}
+
+	.table td:last-child,
+	.table th:last-child {
+		padding-right: 1rem;
 	}
 
 	/* Button sizes on mobile */
@@ -308,34 +398,6 @@ body {
    ADMIN TABLES ENHANCEMENT
    ============================================ */
 
-/* Enhanced table styling */
-.table-enhanced {
-	border-radius: 0.5rem;
-	overflow: hidden;
-}
-
-.table-enhanced thead th {
-	background: linear-gradient(180deg, #4e73df 0%, #224abe 100%);
-	color: white;
-	border: none;
-	font-weight: 600;
-	padding: 1rem 0.75rem;
-	vertical-align: middle;
-}
-
-.table-enhanced tbody tr {
-	transition: background-color 0.15s ease;
-}
-
-.table-enhanced tbody tr:hover {
-	background-color: rgba(78, 115, 223, 0.05);
-}
-
-.table-enhanced tbody td {
-	vertical-align: middle;
-	padding: 0.85rem 0.75rem;
-}
-
 /* Admin card header gradient */
 .admin-card-header {
 	background: linear-gradient(180deg, #4e73df 0%, #224abe 100%);
@@ -422,7 +484,6 @@ body {
 #content-wrapper {
 	flex: 1;
 	min-width: 0;
-	transition: all 0.25s ease;
 	overflow-x: hidden;
 }
 
@@ -470,21 +531,40 @@ body {
    ENHANCED TABLE STYLING
    ============================================ */
 
+/* Table responsive container with subtle border (no heavy double shadow) */
+.table-responsive {
+	border-radius: 0.5rem;
+	border: 1px solid #e3e6f0;
+	background-color: #ffffff;
+	margin-bottom: 1rem;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+.table-responsive > .table,
+.table-responsive > .table-bordered {
+	margin-bottom: 0;
+	border: 0;
+}
+
 /* Enhanced table with modern styling */
 .table.table-enhanced {
 	width: 100%;
 	border-collapse: collapse;
-	border-radius: 0.5rem;
-	overflow: hidden;
-	box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
 	margin-bottom: 0;
+}
+
+.table.table-enhanced.dataTable {
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+	border-collapse: collapse !important;
 }
 
 .table.table-enhanced thead th {
 	background: linear-gradient(180deg, #4e73df 0%, #224abe 100%);
-	color: white;
+	color: #ffffff;
 	font-weight: 600;
-	padding: 1rem 0.75rem;
+	padding: 0.95rem 1rem;
 	border: none;
 	text-transform: uppercase;
 	font-size: 0.8rem;
@@ -493,11 +573,49 @@ body {
 	white-space: nowrap;
 }
 
+.table.table-enhanced.dataTable > thead > tr > th:not(.sorting_disabled),
+.table.table-enhanced.dataTable > thead > tr > td:not(.sorting_disabled) {
+	padding-right: 2.15rem;
+}
+
+/* Extra breathing room on outer columns so content never hugs table borders */
+.table.table-enhanced thead th:first-child,
+.table.table-enhanced tbody td:first-child {
+	padding-left: 1.25rem;
+}
+
+.table.table-enhanced thead th:last-child,
+.table.table-enhanced tbody td:last-child {
+	padding-right: 1.25rem;
+}
+
+.table.table-enhanced.dataTable > thead > tr > th:last-child:not(.sorting_disabled) {
+	padding-right: 2.4rem;
+}
+
+.table.table-enhanced.dataTable > thead > tr > th:last-child.sorting:before,
+.table.table-enhanced.dataTable > thead > tr > th:last-child.sorting_asc:before,
+.table.table-enhanced.dataTable > thead > tr > th:last-child.sorting_desc:before {
+	right: 1.35em;
+}
+
+.table.table-enhanced.dataTable > thead > tr > th:last-child.sorting:after,
+.table.table-enhanced.dataTable > thead > tr > th:last-child.sorting_asc:after,
+.table.table-enhanced.dataTable > thead > tr > th:last-child.sorting_desc:after {
+	right: 0.85em;
+}
+
 .table.table-enhanced tbody td {
-	padding: 0.75rem;
+	padding: 0.85rem 1rem;
 	vertical-align: middle;
+	border-top: none;
 	border-bottom: 1px solid #e3e6f0;
-	background-color: white;
+	background-color: #ffffff;
+}
+
+.table.table-enhanced tbody td.dataTables_empty {
+	padding: 1.5rem 1rem;
+	color: #6e707e;
 }
 
 .table.table-enhanced tbody tr:nth-child(even) td {
@@ -513,6 +631,25 @@ body {
 	border-bottom: none;
 }
 
+/* DataTables toolbar & pagination alignment inside card-body */
+.dataTables_wrapper .dataTables_length label,
+.dataTables_wrapper .dataTables_filter label {
+	margin-bottom: 0;
+	font-size: 0.9rem;
+	color: #5a5c69;
+}
+
+.dataTables_wrapper .dataTables_info {
+	padding-top: 0 !important;
+	font-size: 0.875rem;
+	color: #6e707e;
+}
+
+.dataTables_wrapper .table-responsive {
+	margin-top: 0.35rem;
+	margin-bottom: 0.35rem;
+}
+
 /* Action buttons in tables */
 .btn-group-actions {
 	display: inline-flex;
@@ -522,13 +659,6 @@ body {
 
 .btn-group-actions .btn {
 	white-space: nowrap;
-}
-
-/* Table responsive container with shadow */
-.table-responsive {
-	border-radius: 0.5rem;
-	box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
-	margin-bottom: 1rem;
 }
 
 /* Table header with card style */
@@ -550,13 +680,23 @@ body {
 /* Mobile table improvements */
 @media (max-width: 767.98px) {
 	.table.table-enhanced thead th {
-		padding: 0.65rem 0.5rem;
-		font-size: 0.7rem;
+		padding: 0.75rem 0.75rem;
+		font-size: 0.75rem;
 	}
 
 	.table.table-enhanced tbody td {
-		padding: 0.5rem 0.4rem;
+		padding: 0.65rem 0.75rem;
 		font-size: 0.85rem;
+	}
+
+	.table.table-enhanced thead th:first-child,
+	.table.table-enhanced tbody td:first-child {
+		padding-left: 1rem;
+	}
+
+	.table.table-enhanced thead th:last-child,
+	.table.table-enhanced tbody td:last-child {
+		padding-right: 1rem;
 	}
 
 	.btn-group-actions {

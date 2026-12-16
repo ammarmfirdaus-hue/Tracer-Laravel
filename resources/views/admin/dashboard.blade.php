@@ -146,8 +146,9 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('assets/vendor/chart.js/Chart.min.js') }}"></script>
 <script>
-    const pieData = [
+    window.pieData = [
         {{ $jumlah_bekerja }},
         {{ $jumlah_kuliah }},
         {{ $jumlah_wirausaha }},
@@ -155,9 +156,9 @@
         {{ $jumlah_belum }}
     ];
 </script>
-<script src="{{ asset('assets/js/demo/chart-pie-demo.js') }}"></script>
+<script src="{{ asset('assets/js/demo/chart-pie-demo.js') }}" data-pjax-reexec></script>
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    window.onPageReady(function() {
         const areaEl = document.getElementById('myAreaChart');
         if (areaEl) {
             new Chart(areaEl.getContext('2d'), {
@@ -186,17 +187,33 @@
 
         const genderEl = document.getElementById('genderChart');
         if (genderEl) {
-            new Chart(genderEl, {
-                type: 'pie',
-                data: {
-                    labels: @json($gender_labels),
-                    datasets: [{
-                        data: @json($gender_data),
-                        backgroundColor: ['#36A2EB', '#ff0000ff'],
-                        hoverOffset: 6
-                    }]
-                }
-            });
+            const initGenderChart = function() {
+                if (genderEl.dataset.chartRendered) return;
+                genderEl.dataset.chartRendered = '1';
+                new Chart(genderEl, {
+                    type: 'pie',
+                    data: {
+                        labels: @json($gender_labels),
+                        datasets: [{
+                            data: @json($gender_data),
+                            backgroundColor: ['#36A2EB', '#ff0000ff'],
+                            hoverOffset: 6
+                        }]
+                    }
+                });
+            };
+
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver(function(entries) {
+                    if (entries.some(function(entry) { return entry.isIntersecting; })) {
+                        initGenderChart();
+                        observer.disconnect();
+                    }
+                }, { rootMargin: '120px 0px' });
+                observer.observe(genderEl);
+            } else {
+                initGenderChart();
+            }
         }
     });
 </script>

@@ -109,19 +109,6 @@
                 ?? '';
         @endphp
 
-        {{-- 5. Pengingat Pembaruan Berkala (> 6 bulan) --}}
-        @if($needsPeriodicUpdate)
-            <div class="alert alert-info shadow-sm border-0 d-flex flex-wrap justify-content-between align-items-center mb-4">
-                <div>
-                    <i class="fas fa-bell mr-2"></i>
-                    Data kuesioner terakhir Anda tercatat pada <strong>{{ \Carbon\Carbon::parse($activeKuesioner->created_at)->translatedFormat('d M Y') }}</strong>. Ada perubahan pekerjaan atau studi saat ini?
-                </div>
-                <a href="{{ route('alumni.kuesioner') }}" class="btn btn-sm btn-primary mt-2 mt-md-0">
-                    <i class="fas fa-plus mr-1"></i> Tambah Status Terbaru
-                </a>
-            </div>
-        @endif
-
         {{-- 1. Career Snapshot Card --}}
         <div class="card shadow-sm {{ $statusTheme['border'] }} border-0 mb-4">
             <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center">
@@ -343,3 +330,42 @@
     </div>
 </div>
 @endsection
+
+@if($activeKuesioner && $needsPeriodicUpdate)
+    @push('scripts')
+        <script>
+            window.onPageReady(function() {
+                var showReminder = function() {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'Pembaruan Data Kuesioner',
+                        html: 'Data kuesioner terakhir Anda tercatat pada <strong>{{ \Carbon\Carbon::parse($activeKuesioner->created_at)->translatedFormat("d M Y") }}</strong>. Ada perubahan pekerjaan atau studi saat ini?',
+                        showCancelButton: true,
+                        confirmButtonText: 'Tambah Status Terbaru',
+                        cancelButtonText: 'Nanti Saja',
+                        confirmButtonColor: '#4e73df',
+                        cancelButtonColor: '#858796',
+                        reverseButtons: true
+                    }).then(function(result) {
+                        if (result.isConfirmed) {
+                            var targetUrl = @json(route('alumni.kuesioner'));
+                            if (window.pjaxNavigate) {
+                                window.pjaxNavigate(targetUrl, true);
+                            } else {
+                                window.location.href = targetUrl;
+                            }
+                        }
+                    });
+                };
+
+                if (window.__flashSwalPromise && typeof window.__flashSwalPromise.then === 'function') {
+                    var p = window.__flashSwalPromise;
+                    window.__flashSwalPromise = null;
+                    p.then(showReminder);
+                } else {
+                    showReminder();
+                }
+            });
+        </script>
+    @endpush
+@endif
