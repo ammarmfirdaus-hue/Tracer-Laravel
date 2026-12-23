@@ -15,6 +15,7 @@ use App\Models\KuesionerWirausaha;
 use App\Models\Perusahaan;
 use App\Models\Profile;
 use App\Models\TempatMagang;
+use App\Services\DashboardStatsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -94,6 +95,7 @@ class KuesionerController extends Controller
 
             $this->saveDetailByStatus($kuesioner->id_kuesioner, $data['status'], $data);
         });
+        DashboardStatsService::clearCache();
 
         return redirect()->route('alumni.profile.detail')
             ->with('kuesioner_sukses', 'Data kuesioner telah disimpan');
@@ -152,6 +154,7 @@ class KuesionerController extends Controller
 
             $this->updateDetailByStatus($kuesioner->id_kuesioner, $kuesioner->status, $request->all());
         });
+        DashboardStatsService::clearCache();
 
         return redirect()->route('alumni.profile.detail')
             ->with('kuesioner_sukses', 'Data kuesioner berhasil diperbarui');

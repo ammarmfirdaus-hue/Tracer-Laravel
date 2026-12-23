@@ -309,6 +309,27 @@
                     </ul>
                 </nav>
 
+                <div id="pjax-skeleton" aria-hidden="true">
+                    <div class="row mb-4">
+                        <div class="col-md-3 col-6 mb-3"><div class="card border-0 shadow-sm p-3"><div class="skeleton-box mb-2" style="height: 12px; width: 55%;"></div><div class="skeleton-box" style="height: 26px; width: 40%;"></div></div></div>
+                        <div class="col-md-3 col-6 mb-3"><div class="card border-0 shadow-sm p-3"><div class="skeleton-box mb-2" style="height: 12px; width: 50%;"></div><div class="skeleton-box" style="height: 26px; width: 35%;"></div></div></div>
+                        <div class="col-md-3 col-6 mb-3"><div class="card border-0 shadow-sm p-3"><div class="skeleton-box mb-2" style="height: 12px; width: 60%;"></div><div class="skeleton-box" style="height: 26px; width: 45%;"></div></div></div>
+                        <div class="col-md-3 col-6 mb-3"><div class="card border-0 shadow-sm p-3"><div class="skeleton-box mb-2" style="height: 12px; width: 45%;"></div><div class="skeleton-box" style="height: 26px; width: 35%;"></div></div></div>
+                    </div>
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white py-3">
+                            <div class="skeleton-box" style="height: 20px; width: 220px;"></div>
+                        </div>
+                        <div class="card-body">
+                            <div class="skeleton-box mb-3" style="height: 36px; width: 100%;"></div>
+                            <div class="skeleton-box mb-2" style="height: 22px; width: 100%;"></div>
+                            <div class="skeleton-box mb-2" style="height: 22px; width: 96%;"></div>
+                            <div class="skeleton-box mb-2" style="height: 22px; width: 98%;"></div>
+                            <div class="skeleton-box mb-2" style="height: 22px; width: 92%;"></div>
+                            <div class="skeleton-box" style="height: 22px; width: 95%;"></div>
+                        </div>
+                    </div>
+                </div>
                 <main id="pjax-container">
                     @yield('content')
                 </main>
@@ -342,6 +363,7 @@
             var loadedScripts = new Set();
             var activeController = null;
             var progressTimer = null;
+            var skeletonTimer = null;
 
             document.querySelectorAll('script[src]').forEach(function(s) {
                 loadedScripts.add(s.src);
@@ -452,7 +474,9 @@
 
             function startProgress(container) {
                 var bar = document.getElementById('pjax-progress');
+                var skeleton = document.getElementById('pjax-skeleton');
                 clearTimeout(progressTimer);
+                clearTimeout(skeletonTimer);
                 progressTimer = setTimeout(function() {
                     if (container) container.classList.add('pjax-loading');
                     if (bar) {
@@ -460,12 +484,24 @@
                         bar.style.width = '68%';
                     }
                 }, 70);
+                skeletonTimer = setTimeout(function() {
+                    if (skeleton && container) {
+                        container.classList.add('pjax-skeleton-active');
+                        skeleton.classList.add('visible');
+                    }
+                }, 250);
             }
 
             function finishProgress(container) {
                 var bar = document.getElementById('pjax-progress');
+                var skeleton = document.getElementById('pjax-skeleton');
                 clearTimeout(progressTimer);
-                if (container) container.classList.remove('pjax-loading');
+                clearTimeout(skeletonTimer);
+                if (skeleton) skeleton.classList.remove('visible');
+                if (container) {
+                    container.classList.remove('pjax-loading');
+                    container.classList.remove('pjax-skeleton-active');
+                }
                 if (bar) {
                     bar.style.width = '100%';
                     setTimeout(function() {

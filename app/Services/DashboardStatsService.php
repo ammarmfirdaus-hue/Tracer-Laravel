@@ -6,6 +6,7 @@ use App\Models\Angkatan;
 use App\Models\Jurusan;
 use App\Models\Kuesioner;
 use App\Models\Profile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -13,7 +14,23 @@ use Illuminate\Support\Facades\DB;
  */
 class DashboardStatsService
 {
+    private const CACHE_KEY = 'admin_dashboard_stats_v1';
+
+    private const CACHE_TTL_SECONDS = 60;
+
+    public static function clearCache(): void
+    {
+        Cache::forget(self::CACHE_KEY);
+    }
+
     public function getDashboardData(): array
+    {
+        return Cache::remember(self::CACHE_KEY, self::CACHE_TTL_SECONDS, function (): array {
+            return $this->computeDashboardData();
+        });
+    }
+
+    private function computeDashboardData(): array
     {
         $effectiveRows = Kuesioner::getEffectiveActiveRows();
         $counts = $effectiveRows->countBy('status');

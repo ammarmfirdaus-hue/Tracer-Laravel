@@ -7,6 +7,7 @@ use App\Models\Angkatan;
 use App\Models\Jurusan;
 use App\Models\Profile;
 use App\Models\User;
+use App\Services\DashboardStatsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -61,6 +62,7 @@ class AlumniController extends Controller
         }
 
         User::where('id_login', $profile->id_login)->update(['status' => true]);
+        DashboardStatsService::clearCache();
 
         return redirect()->route('admin.alumni.index')->with('success', 'Akun alumni berhasil disetujui dan diaktifkan!');
     }
@@ -69,6 +71,7 @@ class AlumniController extends Controller
     {
         $profile = Profile::findOrFail($id_profile);
         User::where('id_login', $profile->id_login)->update(['status' => false]);
+        DashboardStatsService::clearCache();
 
         return redirect()->route('admin.alumni.index')->with('success', 'Akun alumni berhasil dinonaktifkan.');
     }
@@ -114,6 +117,7 @@ class AlumniController extends Controller
         ], Profile::nisnMessages());
 
         $profile->update($validated);
+        DashboardStatsService::clearCache();
 
         return redirect()->route('admin.alumni.index')->with('success', 'Data alumni berhasil diperbarui');
     }
@@ -121,6 +125,7 @@ class AlumniController extends Controller
     public function destroy(int $id_profile): RedirectResponse
     {
         Profile::findOrFail($id_profile)->delete();
+        DashboardStatsService::clearCache();
 
         return redirect()->route('admin.alumni.index')->with('success', 'Data alumni berhasil dihapus!');
     }

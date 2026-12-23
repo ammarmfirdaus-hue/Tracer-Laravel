@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Kuesioner;
 use App\Models\Profile;
+use App\Services\DashboardStatsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -74,6 +75,7 @@ class KuesionerController extends Controller
         ]);
 
         $kuesioner->update($validated);
+        DashboardStatsService::clearCache();
 
         return redirect()->route('admin.kuesioner.detail', $kuesioner->id_profile)
             ->with('success', 'Data kuesioner berhasil diperbarui');
@@ -82,6 +84,7 @@ class KuesionerController extends Controller
     public function destroy(int $id_kuesioner, int $id_profile): RedirectResponse
     {
         Kuesioner::findOrFail($id_kuesioner)->delete();
+        DashboardStatsService::clearCache();
 
         return redirect()->route('admin.kuesioner.detail', $id_profile)
             ->with('success', 'Data kuesioner berhasil dihapus');

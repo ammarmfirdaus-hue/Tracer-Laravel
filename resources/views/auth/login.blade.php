@@ -3,68 +3,77 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Auth | Tracer Study SMK MI MM2100</title>
-  <link href="{{ asset('assets/css/bootstrap.min.css') }}" rel="stylesheet" />
-  <style>
-    body {
-      background-image: url('{{ asset('assets/image/bg_login_alumni.jpg') }}');
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .form-container {
-      background: rgb(255, 255, 255);
-      padding: 30px;
-      border-radius: 12px;
-      box-shadow: 0 0 15px rgb(0 0 0 / 0.1);
-      width: 100%;
-      max-width: 380px;
-    }
-    .form-toggle {
-      text-align: center;
-      margin-top: 15px;
-      cursor: pointer;
-      color: #4e73df;
-      user-select: none;
-    }
-    .form-toggle:hover {
-      text-decoration: underline;
-    }
-  </style>
+  <title>Login Alumni | Tracer Study SMK MI MM2100</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700,800&display=swap" rel="stylesheet">
+  <link href="{{ asset('assets/vendor/fontawesome-free/css/all.min.css') }}" rel="stylesheet" type="text/css">
+  <link href="{{ asset('assets/css/auth-modern.css') }}?v={{ filemtime(public_path('assets/css/auth-modern.css')) }}" rel="stylesheet" />
 </head>
-<body>
-  <div class="form-container shadow">
+<body class="auth-page" style="background-image: url('{{ asset('assets/image/bg_login_alumni.jpg') }}');">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <img src="{{ asset('assets/image/LogoMitra.png') }}" alt="Logo SMK Mitra Industri" class="auth-logo">
+      <h1 class="auth-title">Login Alumni</h1>
+      <p class="auth-subtitle">Tracer Study SMK Mitra Industri MM2100</p>
+    </div>
+
     <form id="loginForm" method="POST" action="{{ route('login.submit') }}">
       @csrf
-      <h3 class="mb-4 text-primary text-center">Login Alumni</h3>
-      <div class="mb-3">
-        <label class="form-label">Email address</label>
-        <input name="email" type="email" value="{{ old('email') }}" class="form-control" id="loginEmail" placeholder="Masukkan email" required />
+      <div style="margin-bottom: 1rem;">
+        <label class="auth-label" for="loginEmail">Email</label>
+        <div class="auth-input-group">
+          <span class="auth-input-icon"><i class="fas fa-envelope"></i></span>
+          <input name="email" type="email" value="{{ old('email') }}" class="auth-input" id="loginEmail" placeholder="Masukkan email terdaftar" required autofocus />
+        </div>
       </div>
-      <div class="mb-3">
-        <label class="form-label">Password</label>
-        <input name="password" type="password" class="form-control" id="loginPassword" placeholder="Masukkan password" required />
+
+      <div style="margin-bottom: 1.25rem;">
+        <label class="auth-label" for="loginPassword">Password</label>
+        <div class="auth-input-group">
+          <span class="auth-input-icon"><i class="fas fa-lock"></i></span>
+          <input name="password" type="password" class="auth-input" id="loginPassword" placeholder="Masukkan password" required />
+          <button type="button" class="auth-toggle-pw" data-target="loginPassword" aria-label="Tampilkan password">
+            <i class="fas fa-eye"></i>
+          </button>
+        </div>
       </div>
-      <button type="submit" class="btn btn-primary w-100">Sign In</button>
-      <div class="d-flex justify-content-between mt-3">
-        <a href="{{ route('register') }}" class="small">Belum punya akun?</a>
-        <a href="{{ route('password.request') }}" class="small">Lupa Password?</a>
+
+      <button type="submit" class="auth-btn">
+        <i class="fas fa-sign-in-alt"></i> Masuk
+      </button>
+
+      <div class="auth-meta-links">
+        <a href="{{ route('register') }}">Belum punya akun?</a>
+        <a href="{{ route('password.request') }}">Lupa Password?</a>
       </div>
     </form>
 
-    <div style="display: flex; justify-content: space-between; gap: 10px; margin-top: 15px;">
-      <a class="btn btn-sm btn-secondary" href="{{ route('landing') }}">← Kembali ke Halaman Utama</a>
-      <a class="btn btn-sm btn-success" href="{{ route('admin.login') }}">Login Admin →</a>
+    <div class="auth-divider"></div>
+
+    <div class="auth-footer-nav">
+      <a class="auth-nav-btn" href="{{ route('landing') }}">
+        <i class="fas fa-arrow-left"></i> Kembali ke Beranda
+      </a>
     </div>
   </div>
 
-  <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script>
+    document.querySelectorAll('.auth-toggle-pw').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var input = document.getElementById(this.dataset.target);
+        var icon = this.querySelector('i');
+        if (!input) return;
+        var isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        if (icon) {
+          icon.classList.toggle('fa-eye', !isHidden);
+          icon.classList.toggle('fa-eye-slash', isHidden);
+        }
+      });
+    });
+  </script>
 
   @if(session('error') || $errors->any())
     <script>
@@ -83,8 +92,7 @@
         icon: 'success',
         title: 'Berhasil!',
         text: @json(session('r_success')),
-        showConfirmButton: false,
-        timer: 2000
+        showConfirmButton: true
       });
     </script>
   @endif
